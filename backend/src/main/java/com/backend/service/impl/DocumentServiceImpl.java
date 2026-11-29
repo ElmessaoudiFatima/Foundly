@@ -109,6 +109,9 @@ public class DocumentServiceImpl implements DocumentService {
             UUID gerantId,
             Utilisateur currentUser
     ) {
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException("L'administrateur n'est pas autorisé à manipuler les documents confidentiels des entrepreneurs.");
+        }
         Dossier dossier = getDossierAndCheckAccess(dossierId, currentUser);
 
         if (dossier.getStatut() == DossierStatus.FINALISE) {
@@ -188,7 +191,7 @@ public class DocumentServiceImpl implements DocumentService {
                 workflowEngineService.checkAndAutoValidateCapitalBlockageIfUploaded(dossier);
             }
 
-            return mapToDto(saved);
+            return mapToDto(saved, currentUser);
 
         } catch (IOException e) {
             log.error("Erreur lors de l'enregistrement du fichier : {}", e.getMessage(), e);
@@ -199,6 +202,10 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional(readOnly = true)
     public Resource getDocumentContent(UUID dossierId, UUID documentId, Utilisateur currentUser) {
+        // RG-SEC: L'administrateur ne peut pas accéder au contenu physique des documents
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException("L'administrateur n'est pas autorisé à consulter le contenu des documents confidentiels des entrepreneurs.");
+        }
         getDossierAndCheckAccess(dossierId, currentUser);
 
         DocumentEntity doc = documentRepository.findByIdAndDossierId(documentId, dossierId)
@@ -215,17 +222,23 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional(readOnly = true)
     public DocumentResponseDto getDocumentMetadata(UUID dossierId, UUID documentId, Utilisateur currentUser) {
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException("L'administrateur n'est pas autorisé à consulter les métadonnées des documents confidentiels.");
+        }
         getDossierAndCheckAccess(dossierId, currentUser);
 
         DocumentEntity doc = documentRepository.findByIdAndDossierId(documentId, dossierId)
                 .orElseThrow(() -> new NoSuchElementException("Document introuvable : " + documentId));
 
-        return mapToDto(doc);
+        return mapToDto(doc, currentUser);
     }
 
     @Override
     @Transactional
     public void deleteDocument(UUID dossierId, UUID documentId, Utilisateur currentUser) {
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException("L'administrateur n'est pas autorisé à supprimer les documents confidentiels.");
+        }
         Dossier dossier = getDossierAndCheckAccess(dossierId, currentUser);
 
         if (dossier.getStatut() != DossierStatus.BROUILLON && dossier.getStatut() != DossierStatus.A_CORRIGER) {
@@ -258,6 +271,10 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional
     public DocumentResponseDto generateDocument(UUID dossierId, String type, Utilisateur currentUser) {
+        // RG-SEC: L'administrateur ne peut pas générer ou accéder aux documents des dossiers
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException("L'administrateur n'est pas autorisé à générer ou accéder aux documents des dossiers.");
+        }
         Dossier dossier = getDossierAndCheckAccess(dossierId, currentUser);
 
         if (dossier.getStatut() != DossierStatus.BROUILLON && dossier.getStatut() != DossierStatus.A_CORRIGER) {
@@ -317,7 +334,7 @@ public class DocumentServiceImpl implements DocumentService {
                     "Génération automatique du document : " + fileName
             ));
 
-            return mapToDto(saved);
+            return mapToDto(saved, currentUser);
 
         } catch (IOException e) {
             log.error("Erreur lors de l'enregistrement du PDF généré : {}", e.getMessage(), e);
@@ -328,6 +345,10 @@ public class DocumentServiceImpl implements DocumentService {
     @Override
     @Transactional(readOnly = true)
     public List<ChecklistItemDto> getChecklist(UUID dossierId, Utilisateur currentUser) {
+        if (currentUser.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException(
+                    "L'administrateur n'est pas autorisé à consulter la checklist documentaire des entrepreneurs.");
+        }
         Dossier dossier = getDossierAndCheckAccess(dossierId, currentUser);
         List<DocumentEntity> uploadedDocs = documentRepository.findByDossierId(dossierId);
 
@@ -555,20 +576,24 @@ public class DocumentServiceImpl implements DocumentService {
         return dossier;
     }
 
-    private DocumentResponseDto mapToDto(DocumentEntity d) {
+    private DocumentResponseDto mapToDto(DocumentEntity d, Utilisateur viewer) {
         String typeLabel = d.getDocumentTypeCode();
         try {
             DocumentType dt = DocumentType.valueOf(d.getDocumentTypeCode());
             typeLabel = dt.getLabel();
         } catch (Exception ignored) {}
 
-        String contentUrl = "/dossiers/" + d.getDossier().getId() + "/documents/" + d.getId() + "/content";
+        boolean adminViewer = viewer != null && viewer.getRole() == RoleUtilisateur.ADMINISTRATEUR;
+        String contentUrl = adminViewer
+                ? null
+                : "/dossiers/" + d.getDossier().getId() + "/documents/" + d.getId() + "/content";
+        String fileName = adminViewer ? "Document confidentiel" : d.getOriginalFileName();
 
         return new DocumentResponseDto(
                 d.getId(),
                 d.getDocumentTypeCode(),
                 typeLabel,
-                d.getOriginalFileName(),
+                fileName,
                 d.getMimeType(),
                 d.getFileSize(),
                 d.getSource(),

@@ -5,7 +5,9 @@ import com.backend.dto.payment.PaymentInitiateRequest;
 import com.backend.dto.payment.PaymentResponseDto;
 import com.backend.entity.Paiement;
 import com.backend.entity.Utilisateur;
+import com.backend.enums.RoleUtilisateur;
 import com.backend.exception.PaymentNotFoundException;
+import com.backend.exception.UnauthorizedDossierAccessException;
 import com.backend.repository.PaiementRepository;
 import com.backend.repository.UtilisateurRepository;
 import com.backend.service.PaymentService;
@@ -99,7 +101,10 @@ public class PaymentController {
             Authentication authentication
     ) {
         Utilisateur user = getAuthenticatedUser(authentication);
-        // Vérifie aussi la propriété du dossier avant d'exposer un reçu (RG13).
+        if (user.getRole() == RoleUtilisateur.ADMINISTRATEUR) {
+            throw new UnauthorizedDossierAccessException(
+                    "L'administrateur n'est pas autorisé à télécharger les reçus des entrepreneurs.");
+        }
         paymentService.getPayments(dossierId, user);
 
         Paiement p = paiementRepository.findByIdAndDossierId(paymentId, dossierId)
