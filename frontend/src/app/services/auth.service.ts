@@ -24,10 +24,10 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
 
-  private readonly currentUserSignal = signal<User | null>(this.loadUserFromStorage());
+  private readonly currentUserSignal = signal<User | null>(this.restoreSession());
 
   readonly currentUser = this.currentUserSignal.asReadonly();
-  readonly isAuthenticated = computed(() => !!this.currentUserSignal());
+  readonly isAuthenticated = computed(() => !!this.currentUserSignal() && this.hasValidAccessToken());
 
   register(payload: RegisterRequest): Observable<AuthSession> {
     return this.http
@@ -94,11 +94,11 @@ export class AuthService {
   }
 
   getAccessToken(): string | null {
-    return localStorage.getItem(TOKEN_KEY);
+    return sessionStorage.getItem(TOKEN_KEY);
   }
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(REFRESH_TOKEN_KEY);
+    return sessionStorage.getItem(REFRESH_TOKEN_KEY);
   }
 
   forgotPassword(payload: ForgotPasswordRequest): Observable<MessageResponse> {
@@ -106,21 +106,59 @@ export class AuthService {
   }
 
   private handleAuthSuccess(session: AuthSession): void {
-    localStorage.setItem(TOKEN_KEY, session.accessToken);
-    localStorage.setItem(REFRESH_TOKEN_KEY, session.refreshToken);
-    localStorage.setItem(USER_KEY, JSON.stringify(session.user));
+    sessionStorage.setItem(TOKEN_KEY, session.accessToken);
+    sessionStorage.setItem(REFRESH_TOKEN_KEY, session.refreshToken);
+    sessionStorage.setItem(USER_KEY, JSON.stringify(session.user));
     this.currentUserSignal.set(session.user);
   }
 
   clearSession(): void {
+    sessionStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(USER_KEY);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     this.currentUserSignal.set(null);
   }
 
-  private loadUserFromStorage(): User | null {
-    const raw = localStorage.getItem(USER_KEY);
+  private restoreSession(): User | null {
+    this.clearLegacyStorage();
+    const user = this.readStoredUser();
+    if (!user || !this.hasValidAccessToken()) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(REFRESH_TOKEN_KEY);
+      sessionStorage.removeItem(USER_KEY);
+      return null;
+    }
+    return user;
+  }
+
+  private clearLegacyStorage(): void {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+  }
+
+  private hasValidAccessToken(): boolean {
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      return false;
+    }
+    const parts = token.split('.');
+    if (parts.length !== 3) {
+      return false;
+    }
+    try {
+      const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: number };
+      return typeof payload.exp === 'number' && payload.exp * 1000 > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  private readStoredUser(): User | null {
+    const raw = sessionStorage.getItem(USER_KEY);
     if (!raw) return null;
     try {
       return JSON.parse(raw) as User;

@@ -81,16 +81,26 @@ export class RegisterComponent implements AfterViewInit {
   private mountGoogleButton(): void {
     const host = this.googleBtnHost?.nativeElement;
     if (!host) return;
-    this.googleSignIn.renderButton(host, (idToken) => this.onGoogleCredential(idToken), this.i18n.lang());
+    this.googleSignIn.renderButton(host, (idToken) => this.onGoogleCredential(idToken), this.i18n.lang(), 'signup');
+  }
+
+  private navigateByRole(role: string): void {
+    if (role === 'ADMINISTRATEUR') {
+      this.router.navigate(['/admin']);
+    } else if (role === 'AGENT') {
+      this.router.navigate(['/agent']);
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
   }
 
   private onGoogleCredential(idToken: string): void {
     this.errorMessage = null;
     this.isLoading = true;
     this.authService.loginWithGoogle({ idToken }).subscribe({
-      next: () => {
+      next: (session) => {
         this.isLoading = false;
-        this.router.navigate(['/dashboard']);
+        this.navigateByRole(session.user.role);
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading = false;

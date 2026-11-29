@@ -70,7 +70,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
   private mountGoogleButton(): void {
     const host = this.googleBtnHost?.nativeElement;
     if (!host) return;
-    this.googleSignIn.renderButton(host, (idToken) => this.onGoogleCredential(idToken), this.i18n.lang());
+    this.googleSignIn.renderButton(host, (idToken) => this.onGoogleCredential(idToken), this.i18n.lang(), 'signin');
   }
 
   togglePassword(): void {

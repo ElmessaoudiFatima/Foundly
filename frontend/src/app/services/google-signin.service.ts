@@ -9,8 +9,12 @@ declare global {
         id: {
           initialize: (config: {
             client_id: string;
-            callback: (response: { credential: string }) => void;
+            callback: (response: { credential?: string }) => void;
+            context?: 'signin' | 'signup' | 'use';
+            ux_mode?: 'popup' | 'redirect';
             auto_select?: boolean;
+            cancel_on_tap_outside?: boolean;
+            itp_support?: boolean;
           }) => void;
           renderButton: (
             parent: HTMLElement,
@@ -18,11 +22,14 @@ declare global {
               type?: string;
               theme?: string;
               size?: string;
-              text?: string;
+              text?: 'signin_with' | 'signup_with' | 'continue_with';
+              shape?: string;
+              logo_alignment?: string;
               width?: number;
               locale?: string;
             }
           ) => void;
+          disableAutoSelect?: () => void;
         };
       };
     };
@@ -33,7 +40,6 @@ declare global {
 export class GoogleSignInService {
   private readonly i18n = inject(TranslationService);
   private scriptLoading?: Promise<void>;
-  private gsiInitializedForClient = '';
 
   loadScript(): Promise<void> {
     if (window.google?.accounts?.id) {
@@ -61,7 +67,12 @@ export class GoogleSignInService {
     return this.scriptLoading;
   }
 
-  renderButton(container: HTMLElement, onCredential: (idToken: string) => void, locale: 'fr' | 'ar'): void {
+  renderButton(
+    container: HTMLElement,
+    onCredential: (idToken: string) => void,
+    locale: 'fr' | 'ar',
+    mode: 'signin' | 'signup'
+  ): void {
     const clientId = environment.googleClientId?.trim() ?? '';
     if (!clientId) {
       const hint = this.i18n.t('auth.google.configHint');
@@ -69,20 +80,30 @@ export class GoogleSignInService {
       return;
     }
     void this.loadScript().then(() => {
-      if (this.gsiInitializedForClient !== clientId) {
-        window.google!.accounts.id.initialize({
-          client_id: clientId,
-          callback: (response) => onCredential(response.credential),
-        });
-        this.gsiInitializedForClient = clientId;
-      }
+      const googleId = window.google?.accounts?.id;
+      if (!googleId) return;
+      googleId.initialize({
+        client_id: clientId,
+        context: mode === 'signup' ? 'signup' : 'signin',
+        ux_mode: 'popup',
+        auto_select: false,
+        cancel_on_tap_outside: true,
+        itp_support: true,
+        callback: (response) => {
+          if (response.credential) onCredential(response.credential);
+        },
+      });
+      googleId.disableAutoSelect?.();
       container.innerHTML = '';
-      window.google!.accounts.id.renderButton(container, {
+      const width = Math.max(280, Math.min(400, container.clientWidth || 360));
+      googleId.renderButton(container, {
         type: 'standard',
         theme: 'outline',
         size: 'large',
-        text: 'continue_with',
-        width: Math.min(400, container.clientWidth || 360),
+        shape: 'rectangular',
+        logo_alignment: 'left',
+        text: mode === 'signup' ? 'signup_with' : 'signin_with',
+        width,
         locale: locale === 'ar' ? 'ar' : 'fr',
       });
     });

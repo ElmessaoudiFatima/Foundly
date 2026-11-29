@@ -462,7 +462,16 @@
 .google-signin-host {
   display: flex;
   justify-content: center;
+  width: 100%;
   min-height: 44px;
+}
+
+.google-hint {
+  margin: 0.65rem 0 0;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--text-muted, #7A8FAD);
 }
 
 .footer-text {

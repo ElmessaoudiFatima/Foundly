@@ -41,6 +41,7 @@ export const MESSAGES_AR: Record<string, string> = {
   'auth.register.title': 'إنشاء حسابك',
   'auth.register.subtitle': 'سجّل لبدء إجراءاتك الإدارية ومتابعة إنشاء شركتك.',
   'auth.register.google': 'التسجيل عبر Google',
+  'auth.register.googleHint': 'يُؤخذ الاسم والبريد الموثق من Google. لا تُطلب كلمة مرور.',
   'auth.register.hasAccount': 'لديكم حساب Foundly مسبقاً؟',
   'auth.register.signIn': 'تسجيل الدخول',
   'auth.error.emailRequired': 'يرجى إدخال بريدك الإلكتروني.',

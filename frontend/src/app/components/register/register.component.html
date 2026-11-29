@@ -39,6 +39,14 @@
         </div>
       }
 
+      <div class="auth-oauth-block">
+        <div #googleBtnHost class="google-signin-host"></div>
+        <p class="google-hint">{{ 'auth.register.googleHint' | translate }}</p>
+        <div class="auth-divider" role="separator">
+          <span>{{ 'auth.login.orEmail' | translate }}</span>
+        </div>
+      </div>
+
       <form (ngSubmit)="onSubmit()" class="auth-form" novalidate>
         <!-- Row 1: Prénom & Nom -->
         <div class="form-grid-2">
@@ -292,13 +300,6 @@
           }
         </button>
       </form>
-
-      <div class="auth-oauth-block">
-        <div class="auth-divider" role="separator">
-          <span>{{ 'auth.login.orDivider' | translate }}</span>
-        </div>
-        <div #googleBtnHost class="google-signin-host"></div>
-      </div>
 
       <!-- Card footer -->
       <div class="card-footer">
