@@ -17,6 +17,8 @@ public interface DocumentRepository extends JpaRepository<DocumentEntity, UUID> 
 
     Optional<DocumentEntity> findByIdAndDossierId(UUID id, UUID dossierId);
 
+    Optional<DocumentEntity> findFirstByDossierIdAndContentHash(UUID dossierId, String contentHash);
+
     Optional<DocumentEntity> findFirstByDossierIdAndDocumentTypeCodeOrderByUploadedAtDesc(UUID dossierId, String documentTypeCode);
 
     boolean existsByDossierIdAndDocumentTypeCode(UUID dossierId, String documentTypeCode);

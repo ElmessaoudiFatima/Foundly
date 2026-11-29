@@ -77,7 +77,8 @@ class SarlWorkflowTest {
                 pdfGenerationService,
                 workflowEngineService,
                 associeRepository,
-                gerantRepository
+                gerantRepository,
+                null
         );
 
         dossierService = new DossierServiceImpl(

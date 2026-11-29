@@ -52,6 +52,9 @@ public class DocumentEntity {
     @Column(nullable = false, length = 500)
     private String filePath;
 
+    @Column(length = 64)
+    private String contentHash;
+
     @Column(length = 500)
     private String note;
 
@@ -105,6 +108,9 @@ public class DocumentEntity {
 
     public String getFilePath() { return filePath; }
     public void setFilePath(String filePath) { this.filePath = filePath; }
+
+    public String getContentHash() { return contentHash; }
+    public void setContentHash(String contentHash) { this.contentHash = contentHash; }
 
     public String getNote() { return note; }
     public void setNote(String note) { this.note = note; }

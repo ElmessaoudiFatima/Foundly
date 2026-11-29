@@ -52,6 +52,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final WorkflowEngineService workflowEngineService;
     private final AssocieRepository associeRepository;
     private final GerantRepository gerantRepository;
+    private final DocumentInspectionService documentInspectionService;
 
     @Value("${foundly.upload.dir:./uploads}")
     private String uploadBaseDir;
@@ -64,7 +65,8 @@ public class DocumentServiceImpl implements DocumentService {
             PdfGenerationService pdfGenerationService,
             WorkflowEngineService workflowEngineService,
             AssocieRepository associeRepository,
-            GerantRepository gerantRepository
+            GerantRepository gerantRepository,
+            DocumentInspectionService documentInspectionService
     ) {
         this.documentRepository = documentRepository;
         this.dossierRepository = dossierRepository;
@@ -73,6 +75,7 @@ public class DocumentServiceImpl implements DocumentService {
         this.workflowEngineService = workflowEngineService;
         this.associeRepository = associeRepository;
         this.gerantRepository = gerantRepository;
+        this.documentInspectionService = documentInspectionService;
     }
 
     public DocumentServiceImpl(
@@ -83,7 +86,7 @@ public class DocumentServiceImpl implements DocumentService {
             WorkflowEngineService workflowEngineService
     ) {
         this(documentRepository, dossierRepository, auditEventRepository,
-                pdfGenerationService, workflowEngineService, null, null);
+                pdfGenerationService, workflowEngineService, null, null, null);
     }
 
     @Override
@@ -145,6 +148,10 @@ public class DocumentServiceImpl implements DocumentService {
         validateUploadedFile(file);
 
         try {
+            byte[] content = file.getBytes();
+            DocumentInspectionService.Inspection inspection = documentInspectionService == null
+                    ? null
+                    : documentInspectionService.inspect(content, file.getOriginalFilename(), documentTypeCode, dossier, associe, gerant);
             Path targetDir = Paths.get(uploadBaseDir, "dossiers", dossierId.toString()).toAbsolutePath().normalize();
             Files.createDirectories(targetDir);
 
@@ -153,7 +160,7 @@ public class DocumentServiceImpl implements DocumentService {
             String storedName = documentTypeCode + "_" + UUID.randomUUID() + "." + extension;
             Path targetFilePath = targetDir.resolve(storedName);
 
-            Files.copy(file.getInputStream(), targetFilePath);
+            Files.write(targetFilePath, content);
 
             DocumentEntity entity = new DocumentEntity();
             entity.setDossier(dossier);
@@ -167,6 +174,11 @@ public class DocumentServiceImpl implements DocumentService {
             entity.setNote(note);
             entity.setUploadedBy(currentUser);
             entity.setUploadedAt(Instant.now());
+            if (inspection != null) {
+                entity.setContentHash(inspection.contentHash());
+                entity.setReviewStatus(inspection.reviewStatus());
+                entity.setReviewComment(inspection.reviewComment());
+            }
             entity.setAssocie(associe);
             entity.setGerant(gerant);
 
@@ -434,6 +446,12 @@ public class DocumentServiceImpl implements DocumentService {
                 correctionReason = dossier.getRejectionReason();
             }
         }
+        if (!correctionRequired && activeDoc != null
+                && activeDoc.getReviewStatus() == DocumentReviewStatus.NON_CONFORME
+                && activeDoc.getReviewComment() != null && !activeDoc.getReviewComment().isBlank()) {
+            correctionRequired = true;
+            correctionReason = activeDoc.getReviewComment();
+        }
 
         return new ChecklistItemDto(
                 code,
@@ -477,6 +495,12 @@ public class DocumentServiceImpl implements DocumentService {
                 correctionReason = dossier.getRejectionReason();
             }
         }
+        if (!correctionRequired && activeDoc != null
+                && activeDoc.getReviewStatus() == DocumentReviewStatus.NON_CONFORME
+                && activeDoc.getReviewComment() != null && !activeDoc.getReviewComment().isBlank()) {
+            correctionRequired = true;
+            correctionReason = activeDoc.getReviewComment();
+        }
 
         return new ChecklistItemDto(
                 code,
@@ -519,6 +543,12 @@ public class DocumentServiceImpl implements DocumentService {
                 correctionRequired = true;
                 correctionReason = dossier.getRejectionReason();
             }
+        }
+        if (!correctionRequired && activeDoc != null
+                && activeDoc.getReviewStatus() == DocumentReviewStatus.NON_CONFORME
+                && activeDoc.getReviewComment() != null && !activeDoc.getReviewComment().isBlank()) {
+            correctionRequired = true;
+            correctionReason = activeDoc.getReviewComment();
         }
 
         return new ChecklistItemDto(

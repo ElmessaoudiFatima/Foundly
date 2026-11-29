@@ -61,7 +61,7 @@
               @for (item of checklist; track item.documentTypeCode) {
                 <article class="document-row" [class.missing]="!item.submitted" [class.correction]="item.correctionRequired" (drop)="onFileDropped(item, $event)" (dragover)="$event.preventDefault()">
                   <div class="document-state">
-                    @if (item.submitted) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 12 3 3 6-6"/></svg>} @else {<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15.5v2.25A1.25 1.25 0 0 0 6.25 19h11.5A1.25 1.25 0 0 0 19 17.75V15.5"/></svg> }
+                    @if (item.submitted && !item.correctionRequired) { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7.5 12 3 3 6-6"/></svg>} @else {<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5m0 0-4 4m4-4 4 4M5 15.5v2.25A1.25 1.25 0 0 0 6.25 19h11.5A1.25 1.25 0 0 0 19 17.75V15.5"/></svg> }
                   </div>
                   <div class="document-main">
                     <strong>{{ stepLabel(item.label) }}</strong>

@@ -657,9 +657,11 @@ export class DashboardComponent implements OnInit {
     this.isUploading = true;
     this.uploadError = '';
     this.documentService.upload(this.selectedDossier.id, this.uploadTarget.documentTypeCode, this.uploadFile, this.uploadNote).subscribe({
-      next: () => {
+      next: (document) => {
         this.isUploading = false;
-        this.showToast('Document ajouté avec succès.');
+        this.showToast(document.reviewComment?.trim()
+          ? document.reviewComment
+          : 'Document ajouté avec succès.');
         this.cancelUpload();
         this.refreshSelectedDossier();
       },

@@ -133,6 +133,8 @@ export interface DocumentItem {
   uploadedByUserId: string;
   note: string | null;
   contentUrl: string;
+  reviewStatus?: string;
+  reviewComment?: string | null;
 }
 
 export interface SubmissionResult {
