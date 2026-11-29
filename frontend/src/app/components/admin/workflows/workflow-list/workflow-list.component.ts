@@ -2,6 +2,8 @@ import { Component, OnInit, inject, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { WorkflowService } from '../../../../services/workflow.service';
+import { TranslatePipe } from '../../../../pipes/translate.pipe';
+import { TranslationService } from '../../../../services/translation.service';
 import {
   WorkflowVersionSummaryDto,
   CreateWorkflowVersionRequest,
@@ -18,13 +20,14 @@ import {
 @Component({
   selector: 'app-workflow-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './workflow-list.component.html',
   styleUrls: ['./workflow-list.component.css']
 })
 export class WorkflowListComponent implements OnInit {
   private readonly workflowService = inject(WorkflowService);
   private readonly fb = inject(FormBuilder);
+  readonly i18n = inject(TranslationService);
 
   /** Notifie le composant parent (AdminComponent) pour ouvrir l'éditeur */
   @Output() openEditor = new EventEmitter<string>();
@@ -195,14 +198,33 @@ export class WorkflowListComponent implements OnInit {
   }
 
   // ===================== HELPERS =====================
+  workflowMeta(steps: number, dateStr: string): string {
+    return this.i18n.t('admin.workflow.stepsModified', {
+      steps: String(steps),
+      date: this.formatDate(dateStr),
+    });
+  }
+
+  openButtonLabel(statut: string): string {
+    const key = statut === 'ARCHIVEE' ? 'admin.workflow.consult' : 'admin.workflow.open';
+    return this.i18n.t(key);
+  }
+
+  legalFormLabel(code: string, fallback: string): string {
+    const map: Record<string, string> = {
+      AUTO_ENTREPRENEUR: 'Auto-entrepreneur',
+      SARL: 'SARL',
+      SARL_AU: 'SARL-AU',
+      SA: 'SA',
+    };
+    const fr = map[code] ?? fallback;
+    return this.i18n.t(fr);
+  }
+
   formatDate(dateStr: string): string {
     if (!dateStr) return '—';
     try {
-      return new Intl.DateTimeFormat('fr-FR', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      }).format(new Date(dateStr));
+      return this.i18n.formatDateLocale(new Date(dateStr));
     } catch {
       return '—';
     }

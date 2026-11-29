@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { forkJoin, map } from 'rxjs';
 import { AgentService } from '../../services/agent.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { TranslationService } from '../../services/translation.service';
 import {
   AgentQueueItem,
   AgentValidateRequest,
@@ -22,13 +24,14 @@ import {
 @Component({
   selector: 'app-agent-dossier-review',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe],
+  imports: [CommonModule, FormsModule, DatePipe, TranslatePipe],
   templateUrl: './agent-dossier-review.component.html',
   styleUrls: ['./agent-dossier-review.component.css']
 })
 export class AgentDossierReviewComponent implements OnChanges, OnDestroy {
   private readonly agentService = inject(AgentService);
   private readonly sanitizer = inject(DomSanitizer);
+  private readonly i18n = inject(TranslationService);
 
   @Input() queueItem: AgentQueueItem | null = null;
   @Input() fromHistory = false;
@@ -91,8 +94,9 @@ export class AgentDossierReviewComponent implements OnChanges, OnDestroy {
   }
 
   get currentStatusLabel(): string {
-    if (this.dossier?.status === 'A_CORRIGER' || this.currentStep?.status === 'REJETEE') return 'À corriger';
-    return this.queueItem?.claimedByCurrentAgent ? 'En cours' : 'À traiter';
+    this.i18n.lang();
+    if (this.dossier?.status === 'A_CORRIGER' || this.currentStep?.status === 'REJETEE') return this.i18n.fr('À corriger');
+    return this.i18n.fr(this.queueItem?.claimedByCurrentAgent ? 'En cours' : 'À traiter');
   }
 
   get isClaimedByCurrentAgent(): boolean {
@@ -168,14 +172,14 @@ export class AgentDossierReviewComponent implements OnChanges, OnDestroy {
     if (!this.dossier || !this.config) return [];
     const dossier = this.dossier;
     const values: Record<string, { label: string; value: string }> = {
-      denomination: { label: 'Dénomination envisagée', value: dossier.proposedCompanyName || dossier.nomEntreprise || '—' },
-      legalForm: { label: 'Forme juridique', value: dossier.formeJuridique || dossier.legalFormCode || '—' },
-      activity: { label: 'Activité', value: dossier.activityDescription || dossier.descriptionActivite || '—' },
-      entrepreneur: { label: 'Entrepreneur', value: dossier.entrepreneurNom || '—' },
-      cin: { label: 'CIN', value: this.maskCin(dossier.entrepreneurCin) },
-      region: { label: 'Région', value: dossier.region || '—' },
-      capital: { label: 'Capital social', value: dossier.capitalMad || dossier.capitalAmountMad ? `${(dossier.capitalMad || dossier.capitalAmountMad)!.toLocaleString('fr-FR')} MAD` : '—' },
-      contact: { label: 'Contact', value: [dossier.entrepreneurEmail, dossier.entrepreneurTelephone].filter(Boolean).join(' · ') || '—' }
+      denomination: { label: this.i18n.fr('Dénomination envisagée'), value: dossier.proposedCompanyName || dossier.nomEntreprise || '—' },
+      legalForm: { label: this.i18n.fr('Forme juridique'), value: this.i18n.fr(dossier.formeJuridique || dossier.legalFormCode || '—') },
+      activity: { label: this.i18n.fr('Activité'), value: dossier.activityDescription || dossier.descriptionActivite || '—' },
+      entrepreneur: { label: this.i18n.fr('Entrepreneur'), value: dossier.entrepreneurNom || '—' },
+      cin: { label: this.i18n.fr('CIN'), value: this.maskCin(dossier.entrepreneurCin) },
+      region: { label: this.i18n.fr('Région'), value: dossier.region ? this.i18n.fr(dossier.region) : '—' },
+      capital: { label: this.i18n.fr('Capital social'), value: dossier.capitalMad || dossier.capitalAmountMad ? `${(dossier.capitalMad || dossier.capitalAmountMad)!.toLocaleString('fr-FR')} ${this.i18n.fr('MAD')}` : '—' },
+      contact: { label: this.i18n.fr('Contact'), value: [dossier.entrepreneurEmail, dossier.entrepreneurTelephone].filter(Boolean).join(' · ') || '—' }
     };
     return this.config.companyFields.map(key => ({ key, ...values[key] })).filter(field => !!field.label);
   }
@@ -436,8 +440,9 @@ export class AgentDossierReviewComponent implements OnChanges, OnDestroy {
 
   getWaitLabel(startedAt: string | null): string {
     if (!startedAt) return '—';
+    this.i18n.lang();
     const hours = Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 3600000));
-    return `${Math.floor(hours / 24)} j ${hours % 24} h`;
+    return `${Math.floor(hours / 24)} ${this.i18n.fr('j')} ${hours % 24} ${this.i18n.fr('h')}`;
   }
 
   isOverdue(): boolean {
@@ -445,14 +450,16 @@ export class AgentDossierReviewComponent implements OnChanges, OnDestroy {
   }
 
   stepLabel(step: StepTracking): string {
-    return WORKFLOW_STEP_LABELS[step.code] || step.label || step.code;
+    this.i18n.lang();
+    return this.i18n.fr(WORKFLOW_STEP_LABELS[step.code] || step.label || step.code);
   }
 
   statusLabel(status: string): string {
-    if (status === 'VALIDEE') return 'Validée';
-    if (status === 'REJETEE') return 'Rejetée';
-    if (status === 'EN_COURS') return 'En cours';
-    return 'À venir';
+    this.i18n.lang();
+    if (status === 'VALIDEE') return this.i18n.fr('Validée');
+    if (status === 'REJETEE') return this.i18n.fr('Rejetée');
+    if (status === 'EN_COURS') return this.i18n.fr('En cours');
+    return this.i18n.fr('À venir');
   }
 
   auditActionLabel(action: string): string {

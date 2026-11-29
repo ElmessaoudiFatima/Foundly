@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { AdminService } from '../../services/admin.service';
 import {
@@ -17,13 +17,16 @@ import {
 } from '../../models/admin.models';
 import { WorkflowListComponent } from './workflows/workflow-list/workflow-list.component';
 import { WorkflowEditorComponent } from './workflows/workflow-editor/workflow-editor.component';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LanguageSwitcherComponent } from '../shared/language-switcher.component';
+import { TranslationService } from '../../services/translation.service';
 
 type AdminTab = 'dashboard' | 'dossiers' | 'agents' | 'organismes' | 'workflows' | 'profile';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, WorkflowListComponent, WorkflowEditorComponent],
+  imports: [CommonModule, FormsModule, WorkflowListComponent, WorkflowEditorComponent, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
@@ -31,6 +34,7 @@ export class AdminComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly adminService = inject(AdminService);
   private readonly router = inject(Router);
+  readonly i18n = inject(TranslationService);
 
   readonly user = this.authService.currentUser;
 
@@ -160,18 +164,25 @@ export class AdminComponent implements OnInit {
   }
 
   get nationalViewDate(): string {
-    return new Intl.DateTimeFormat('fr-FR', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(new Date());
+    return this.i18n.formatDateLocale(new Date());
   }
 
   get profileJoinDate(): string {
-    return new Intl.DateTimeFormat('fr-FR', {
-      month: 'long',
-      year: 'numeric'
-    }).format(new Date(2024, 0, 15));
+    return this.i18n.formatDateLocale(new Date(2024, 0, 15), { month: 'long', year: 'numeric' });
+  }
+
+  get topbarSectionKey(): string {
+    switch (this.activeTab) {
+      case 'dashboard': return 'admin.top.dashboard';
+      case 'dossiers': return 'admin.top.dossiers';
+      case 'agents': return 'admin.top.agents';
+      case 'organismes': return 'admin.top.organisms';
+      case 'workflows':
+        return this.workflowEditorVersionId === null ? 'admin.top.workflows' : 'admin.top.workflowEditor';
+      case 'profile':
+      default:
+        return 'admin.top.profile';
+    }
   }
 
   get topLegalFormLabel(): string {
@@ -207,6 +218,10 @@ export class AdminComponent implements OnInit {
 
   setTab(tab: AdminTab): void {
     this.activeTab = tab;
+    if (tab !== 'workflows') {
+      this.workflowEditorVersionId = null;
+    }
+    this.scrollAdminContentTop();
     if (tab === 'dashboard') {
       this.loadDashboard();
     } else if (tab === 'dossiers') {
@@ -219,6 +234,12 @@ export class AdminComponent implements OnInit {
     } else if (tab === 'organismes') {
       this.loadOrganismes();
     }
+  }
+
+  private scrollAdminContentTop(): void {
+    if (typeof document === 'undefined') return;
+    document.querySelector('.admin-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelector('.admin-main-wrapper')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   // ===================== DASHBOARD =====================

@@ -1,25 +1,24 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../pipes/translate.pipe';
 import { FormsModule } from '@angular/forms';
 import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur.models';
 
 @Component({
   selector: 'app-gerants-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
     <div class="gerants-container">
       <!-- En-tête -->
       <div class="manager-header">
         <div>
-          <h4>Gérance de la société</h4>
-          <p class="manager-subtitle">
-            Désignez au moins <strong>un gérant</strong> (associé ou tiers non-associé) pour diriger la société.
-          </p>
+          <h4>{{ 'Gérance de la société' | translate }}</h4>
+          <p class="manager-subtitle">{{ 'Désignez au moins' | translate }}<strong>{{ 'un gérant' | translate }}</strong>{{ '(associé ou tiers non-associé) pour diriger la société.' | translate }}</p>
         </div>
         @if (!readonly) {
           <button type="button" class="btn btn-outline-primary btn-sm" (click)="openAddModal()">
-            + Désigner un gérant
+              + {{ '+ Désigner un gérant' | translate }}
           </button>
         }
       </div>
@@ -27,15 +26,15 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
       <!-- Statut / Compteur -->
       <div class="stats-bar">
         <div class="stat-pill" [class.valid]="activeGerants.length >= 1" [class.invalid]="activeGerants.length === 0">
-          <span class="stat-label">Gérants actifs</span>
+          <span class="stat-label">{{ 'Gérants actifs' | translate }}</span>
           <strong>{{ activeGerants.length }} désigné{{ activeGerants.length > 1 ? 's' : '' }}</strong>
           @if (activeGerants.length === 0) {
-            <small>(minimum 1 obligatoire)</small>
+            <small>{{ '(minimum 1 obligatoire)' | translate }}</small>
           }
         </div>
         <div class="stat-pill neutral">
-          <span class="stat-label">Répartition</span>
-          <span><strong>{{ associesGerantsCount }}</strong> associé(s) · <strong>{{ tiersGerantsCount }}</strong> tiers</span>
+          <span class="stat-label">{{ 'Répartition' | translate }}</span>
+          <span><strong>{{ associesGerantsCount }}</strong>{{ 'associé(s) ·' | translate }}<strong>{{ tiersGerantsCount }}</strong>{{ 'tiers' | translate }}</span>
         </div>
       </div>
 
@@ -54,22 +53,20 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
       <!-- Tableau des gérants actifs -->
       @if (activeGerants.length === 0) {
         <div class="empty-state">
-          <p>Aucun gérant actif désigné.</p>
+          <p>{{ 'Aucun gérant actif désigné.' | translate }}</p>
           @if (!readonly) {
-            <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">Désigner le premier gérant</button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">{{ 'Désigner le premier gérant' | translate }}</button>
           }
-        </div>
-      } @else {
-        <div class="table-responsive">
+        </div>} @else {<div class="table-responsive">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Gérant</th>
-                <th>Qualité</th>
-                <th>CIN / Passeport</th>
-                <th>Nomination</th>
-                <th>Durée mandat</th>
-                @if (!readonly) { <th>Actions</th> }
+                <th>{{ 'Gérant' | translate }}</th>
+                <th>{{ 'Qualité' | translate }}</th>
+                <th>{{ 'CIN / Passeport' | translate }}</th>
+                <th>{{ 'Nomination' | translate }}</th>
+                <th>{{ 'Durée mandat' | translate }}</th>
+                @if (!readonly) { <th>{{ 'Actions' | translate }}</th> }
               </tr>
             </thead>
             <tbody>
@@ -81,18 +78,16 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
                   </td>
                   <td>
                     @if (gerant.estAssocie) {
-                      <span class="badge-role associe">Gérant associé</span>
-                    } @else {
-                      <span class="badge-role tiers">Gérant non-associé (tiers)</span>
+                      <span class="badge-role associe">{{ 'Gérant associé' | translate }}</span>} @else {<span class="badge-role tiers">{{ 'Gérant non-associé (tiers)' | translate }}</span>
                     }
                   </td>
                   <td><code>{{ gerant.cinOuPasseport }}</code></td>
                   <td>
                     <span class="nomination-badge" [class.statutaire]="gerant.modeNomination === 'STATUTAIRE'">
-                      {{ gerant.modeNomination === 'STATUTAIRE' ? 'Dans les statuts' : 'Acte séparé' }}
+                      {{ (gerant.modeNomination === 'STATUTAIRE' ? 'Dans les statuts' : 'Acte séparé') | translate }}
                     </span>
                   </td>
-                  <td>{{ gerant.dureeMandat || 'Indéterminée' }}</td>
+                  <td>{{ gerant.dureeMandat || ('Indéterminée' | translate) }}</td>
                   @if (!readonly) {
                     <td class="actions-cell">
                       <button type="button" class="icon-btn edit-btn" (click)="openEditModal(gerant)" title="Modifier">
@@ -118,10 +113,10 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
             <table class="data-table inactive-table">
               <thead>
                 <tr>
-                  <th>Nom & Prénom</th>
-                  <th>CIN</th>
-                  <th>Qualité</th>
-                  @if (!readonly) { <th>Action</th> }
+                  <th>{{ 'Nom & Prénom' | translate }}</th>
+                  <th>{{ 'CIN' | translate }}</th>
+                  <th>{{ 'Qualité' | translate }}</th>
+                  @if (!readonly) { <th>{{ 'Action' | translate }}</th> }
                 </tr>
               </thead>
               <tbody>
@@ -129,12 +124,10 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
                   <tr>
                     <td>{{ gerant.prenom }} {{ gerant.nom }}</td>
                     <td><code>{{ gerant.cinOuPasseport }}</code></td>
-                    <td>{{ gerant.estAssocie ? 'Gérant associé' : 'Gérant tiers' }}</td>
+                    <td>{{ (gerant.estAssocie ? 'Gérant associé' : 'Gérant tiers') | translate }}</td>
                     @if (!readonly) {
                       <td>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reactivateGerant(gerant)">
-                          Réactiver
-                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reactivateGerant(gerant)">{{ 'Réactiver' | translate }}</button>
                       </td>
                     }
                   </tr>
@@ -150,26 +143,26 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
         <div class="modal-backdrop" (click)="closeModal()">
           <div class="modal-dialog" (click)="$event.stopPropagation()">
             <div class="modal-header">
-              <h5>{{ isEditing ? 'Modifier le gérant' : 'Désigner un gérant' }}</h5>
+              <h5>{{ (isEditing ? 'Modifier le gérant' : 'Désigner un gérant') | translate }}</h5>
               <button type="button" class="close-btn" (click)="closeModal()">×</button>
             </div>
             <div class="modal-body">
               <!-- Choix Gérant Associé vs Gérant Tiers -->
               <div class="form-group role-selector">
-                <label class="section-sublabel">Qualité du gérant <b>*</b></label>
+                <label class="section-sublabel">{{ 'Qualité du gérant' | translate }}<b>*</b></label>
                 <div class="radio-toggle-group">
                   <label class="radio-card" [class.selected]="formModel.estAssocie">
                     <input type="radio" [value]="true" [(ngModel)]="formModel.estAssocie" (change)="onRoleTypeChanged()" [disabled]="activeAssocies.length === 0" />
-                    <strong>Associé de la société</strong>
-                    <small>Sélectionnez un associé fondateur déjà déclaré</small>
+                    <strong>{{ 'Associé de la société' | translate }}</strong>
+                    <small>{{ 'Sélectionnez un associé fondateur déjà déclaré' | translate }}</small>
                     @if (activeAssocies.length === 0) {
-                      <span class="warning-chip">Aucun associé déclaré</span>
+                      <span class="warning-chip">{{ 'Aucun associé déclaré' | translate }}</span>
                     }
                   </label>
                   <label class="radio-card" [class.selected]="!formModel.estAssocie">
                     <input type="radio" [value]="false" [(ngModel)]="formModel.estAssocie" (change)="onRoleTypeChanged()" />
-                    <strong>Tiers non-associé</strong>
-                    <small>Personne extérieure à l'actionnariat</small>
+                    <strong>{{ 'Tiers non-associé' | translate }}</strong>
+                    <small>{{ "Personne extérieure à l'actionnariat" | translate }}</small>
                   </label>
                 </div>
               </div>
@@ -177,9 +170,9 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
               <!-- Si Gérant Associé : Sélection de l'associé -->
               @if (formModel.estAssocie) {
                 <div class="form-group">
-                  <label>Sélectionner l'associé <b>*</b></label>
+                  <label>{{ "Sélectionner l'associé" | translate }}<b>*</b></label>
                   <select class="form-control" [(ngModel)]="selectedAssocieKey" (change)="onAssocieSelected()">
-                    <option value="">-- Choisir un associé --</option>
+                    <option value="">{{ '-- Choisir un associé --' | translate }}</option>
                     @for (associe of activeAssocies; track associe.cinOuPasseport || associe.id) {
                       <option [value]="getAssocieKey(associe)">
                         {{ associe.prenom }} {{ associe.nom }} (CIN : {{ associe.cinOuPasseport }})
@@ -192,59 +185,59 @@ import { Associe, Gerant, ModeNominationGerant } from '../../models/entrepreneur
               <!-- Informations d'identité -->
               <div class="form-row">
                 <div class="form-group col">
-                  <label>Prénom <b>*</b></label>
+                  <label>{{ 'Prénom' | translate }}<b>*</b></label>
                   <input type="text" class="form-control" [(ngModel)]="formModel.prenom" [disabled]="formModel.estAssocie" placeholder="Ex. Youssef" />
                 </div>
                 <div class="form-group col">
-                  <label>Nom <b>*</b></label>
+                  <label>{{ 'Nom' | translate }}<b>*</b></label>
                   <input type="text" class="form-control" [(ngModel)]="formModel.nom" [disabled]="formModel.estAssocie" placeholder="Ex. Bennani" />
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-group col">
-                  <label>CIN ou Passeport <b>*</b></label>
+                  <label>{{ 'CIN ou Passeport' | translate }}<b>*</b></label>
                   <input type="text" class="form-control" [(ngModel)]="formModel.cinOuPasseport" [disabled]="formModel.estAssocie" placeholder="Ex. AB123456" />
                 </div>
                 <div class="form-group col">
-                  <label>Nationalité <b>*</b></label>
+                  <label>{{ 'Nationalité' | translate }}<b>*</b></label>
                   <input type="text" class="form-control" [(ngModel)]="formModel.nationalite" [disabled]="formModel.estAssocie" placeholder="Ex. Marocaine" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label>Adresse du domicile <b>*</b></label>
+                <label>{{ 'Adresse du domicile' | translate }}<b>*</b></label>
                 <input type="text" class="form-control" [(ngModel)]="formModel.adresse" [disabled]="formModel.estAssocie" placeholder="Ex. 12 rue de la Liberté, Casablanca" />
               </div>
 
               <!-- Paramètres de gérance -->
               <div class="form-row">
                 <div class="form-group col">
-                  <label>Mode de nomination <b>*</b></label>
+                  <label>{{ 'Mode de nomination' | translate }}<b>*</b></label>
                   <select class="form-control" [(ngModel)]="formModel.modeNomination">
-                    <option value="STATUTAIRE">Nommé dans les statuts (statutaire)</option>
-                    <option value="ACTE_SEPARE">Par acte séparé ultérieur</option>
+                    <option value="STATUTAIRE">{{ 'Nommé dans les statuts (statutaire)' | translate }}</option>
+                    <option value="ACTE_SEPARE">{{ 'Par acte séparé ultérieur' | translate }}</option>
                   </select>
                 </div>
                 <div class="form-group col">
-                  <label>Durée du mandat</label>
+                  <label>{{ 'Durée du mandat' | translate }}</label>
                   <input type="text" class="form-control" [(ngModel)]="formModel.dureeMandat" maxlength="50" placeholder="Ex. Indéterminée, ou 3 ans" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label>Étendue des pouvoirs</label>
+                <label>{{ 'Étendue des pouvoirs' | translate }}</label>
                 <textarea class="form-control" rows="2" [(ngModel)]="formModel.pouvoirs" maxlength="500" placeholder="Ex. Tous pouvoirs pour agir au nom de la société dans la limite de l'objet social."></textarea>
               </div>
 
               @if (modalError) {
-                <div class="modal-error-alert">{{ modalError }}</div>
+                <div class="modal-error-alert">{{ modalError | translate }}</div>
               }
             </div>
             <div class="modal-footer">
-              <button type="button" class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+              <button type="button" class="btn btn-secondary" (click)="closeModal()">{{ 'Annuler' | translate }}</button>
               <button type="button" class="btn btn-primary" (click)="saveGerantModal()">
-                {{ isEditing ? 'Enregistrer les modifications' : 'Ajouter le gérant' }}
+                {{ (isEditing ? 'Enregistrer les modifications' : 'Ajouter le gérant') | translate }}
               </button>
             </div>
           </div>

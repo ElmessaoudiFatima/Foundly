@@ -1,37 +1,34 @@
 <header class="navbar" id="navbar" [class.scrolled]="isScrolled">
   <div class="nav-inner">
-    <a routerLink="/" class="nav-brand" aria-label="Foundly, accueil">
+    <a routerLink="/" class="nav-brand" [attr.aria-label]="'brand.name' | translate">
       <span class="logo-icon" aria-hidden="true">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
           <rect width="32" height="32" rx="8" fill="#1F3864"/>
           <path d="M8 8h12v3H11v4h8v3h-8v7H8V8z" fill="white"/>
         </svg>
       </span>
-      <span class="brand-name">Foundly</span>
+      <span class="brand-name">{{ 'brand.name' | translate }}</span>
     </a>
 
-    <nav class="nav-links" id="nav-links" [class.open]="menuOpen" aria-label="Navigation principale">
-      <a href="#fonctionnement" class="nav-link" (click)="closeMenu()">Comment ça marche</a>
-      <a href="#formes" class="nav-link" (click)="closeMenu()">Formes juridiques</a>
-      <a href="#simulateur" class="nav-link" (click)="closeMenu()">Simulateur</a>
-      <a href="#faq" class="nav-link" (click)="closeMenu()">FAQ</a>
+    <nav class="nav-links" id="nav-links" [class.open]="menuOpen" [attr.aria-label]="'home.nav.aria' | translate">
+      <a href="#fonctionnement" class="nav-link" (click)="closeMenu()">{{ 'nav.howItWorks' | translate }}</a>
+      <a href="#formes" class="nav-link" (click)="closeMenu()">{{ 'nav.legalForms' | translate }}</a>
+      <a href="#simulateur" class="nav-link" (click)="closeMenu()">{{ 'nav.simulator' | translate }}</a>
+      <a href="#faq" class="nav-link" (click)="closeMenu()">{{ 'nav.faq' | translate }}</a>
     </nav>
 
     <div class="nav-actions">
+      <app-language-switcher />
       @if (authService.isAuthenticated()) {
         <a routerLink="/dashboard" class="btn btn-primary">
-          <span>Mon Espace ({{ authService.currentUser()?.firstName }})</span>
+          <span>{{ 'nav.mySpace' | translate:{ name: authService.currentUser()?.firstName ?? '' } }}</span>
         </a>
-        <button type="button" class="btn btn-ghost" (click)="logout()">
-          Déconnexion
-        </button>
-      } @else {
-        <a routerLink="/login" class="btn btn-ghost">Se connecter</a>
-        <a routerLink="/register" class="btn btn-primary">Commencer gratuitement</a>
+        <button type="button" class="btn btn-ghost" (click)="logout()">{{ 'nav.logout' | translate }}</button>} @else {<a routerLink="/login" class="btn btn-ghost">{{ 'nav.login' | translate }}</a>
+        <a routerLink="/register" class="btn btn-primary">{{ 'nav.register' | translate }}</a>
       }
     </div>
 
-    <button type="button" class="hamburger" [class.active]="menuOpen" [attr.aria-expanded]="menuOpen" aria-label="Ouvrir le menu" (click)="toggleMenu()">
+    <button type="button" class="hamburger" [class.active]="menuOpen" [attr.aria-expanded]="menuOpen" [attr.aria-label]="'home.menu.open' | translate" (click)="toggleMenu()">
       <span></span><span></span><span></span>
     </button>
   </div>
@@ -42,55 +39,55 @@
     <div class="hero-bg" aria-hidden="true"><div class="hero-orb hero-orb--1"></div><div class="hero-orb hero-orb--2"></div><div class="hero-orb hero-orb--3"></div><div class="hero-grid"></div></div>
     <div class="hero-inner">
       <div class="hero-content">
-        <p class="section-tag">La création d'entreprise, simplifiée au Maroc</p>
-        <h1 class="hero-title">Créez votre entreprise<br><span class="gradient-text">en quelques clics.</span></h1>
-        <p class="hero-description">De l'idée à l'immatriculation, Foundly vous guide à chaque étape de la création de votre entreprise.</p>
+        <p class="section-tag">{{ 'home.hero.tag' | translate }}</p>
+        <h1 class="hero-title">{{ 'home.hero.title1' | translate }}<br><span class="gradient-text">{{ 'home.hero.title2' | translate }}</span></h1>
+        <p class="hero-description">{{ 'home.hero.desc' | translate }}</p>
         <div class="hero-actions" id="hero-actions">
-          <a routerLink="/register" class="btn btn-primary btn-lg">Commencer maintenant <span aria-hidden="true">→</span></a>
-          <a href="#fonctionnement" class="btn btn-outline btn-lg">Voir comment ça marche <span aria-hidden="true">▷</span></a>
+          <a routerLink="/register" class="btn btn-primary btn-lg">{{ 'home.hero.cta' | translate }}<span aria-hidden="true">→</span></a>
+          <a href="#fonctionnement" class="btn btn-outline btn-lg">{{ 'home.hero.cta2' | translate }}<span aria-hidden="true">▷</span></a>
         </div>
         <div class="hero-stats" id="hero-stats">
-          <div class="stat"><span class="stat-number">109 656</span><span class="stat-label">entreprises créées au Maroc en 2025</span></div>
+          <div class="stat"><span class="stat-number">109 656</span><span class="stat-label">{{ 'home.stat.companies' | translate }}</span></div>
           <div class="stat-divider"></div>
-          <div class="stat"><span class="stat-number">9-15 <span class="stat-suffix">j</span></span><span class="stat-label">délai moyen de traitement</span></div>
+          <div class="stat"><span class="stat-number">9-15 <span class="stat-suffix">{{ 'home.stat.daysShort' | translate }}</span></span><span class="stat-label">{{ 'home.stat.delay' | translate }}</span></div>
           <div class="stat-divider"></div>
-          <div class="stat"><span class="stat-number">7</span><span class="stat-label">administrations centralisées</span></div>
+          <div class="stat"><span class="stat-number">7</span><span class="stat-label">{{ 'home.stat.administrations' | translate }}</span></div>
         </div>
       </div>
-      <div class="hero-image-wrap"><img src="/images/image.png" alt="Aperçu de la plateforme Foundly" class="hero-image" /></div>
+      <div class="hero-image-wrap"><img src="/images/image.png" [attr.alt]="'home.hero.imageAlt' | translate" class="hero-image" /></div>
     </div>
-    <a href="#fonctionnement" class="scroll-indicator" aria-label="Défiler vers le bas"><span class="scroll-mouse"><span class="scroll-wheel"></span></span></a>
+    <a href="#fonctionnement" class="scroll-indicator" [attr.aria-label]="'home.scroll.down' | translate"><span class="scroll-mouse"><span class="scroll-wheel"></span></span></a>
   </section>
 
-  <section class="partners" aria-label="Administrations intégrées">
-    <p class="partners-label">Administrations intégrées dans la plateforme</p>
+  <section class="partners" [attr.aria-label]="'home.partners.label' | translate">
+    <p class="partners-label">{{ 'home.partners.label' | translate }}</p>
     <div class="partners-track"><div class="partners-inner">
-      <span class="partner-chip">OMPIC</span><span class="partner-chip">CRI</span><span class="partner-chip">DGI</span><span class="partner-chip">CNSS</span><span class="partner-chip">Tribunal de commerce</span><span class="partner-chip">Banque</span><span class="partner-chip">Journal officiel</span>
+      <span class="partner-chip">OMPIC</span><span class="partner-chip">CRI</span><span class="partner-chip">DGI</span><span class="partner-chip">CNSS</span><span class="partner-chip">{{ 'home.partner.tribunal' | translate }}</span><span class="partner-chip">{{ 'home.partner.bank' | translate }}</span><span class="partner-chip">{{ 'home.partner.journal' | translate }}</span>
     </div></div>
   </section>
 
   <section class="how-it-works" id="fonctionnement">
     <div class="section-container">
-      <div class="section-header"><span class="section-tag">Processus guidé</span><h2 class="section-title">De l'idée à l'immatriculation,<br>étape par étape.</h2><p class="section-subtitle">Foundly vous accompagne tout au long des étapes légales de création d'entreprise au Maroc.</p></div>
+      <div class="section-header"><span class="section-tag">{{ 'home.section.process' | translate }}</span><h2 class="section-title">{{ 'home.process.line1' | translate }}<br>{{ 'home.process.line2' | translate }}</h2><p class="section-subtitle">{{ 'home.section.processSub' | translate }}</p></div>
       <div class="steps-grid">
-        <article class="step-card"><span class="step-number">01</span><div class="step-icon-wrap step-icon-wrap--blue" aria-hidden="true">◎</div><h3>Assistant de choix</h3><p>Répondez à quelques questions et Foundly détermine votre forme juridique idéale et génère votre checklist personnalisée.</p></article>
-        <article class="step-card"><span class="step-number">02</span><div class="step-icon-wrap step-icon-wrap--indigo" aria-hidden="true">▤</div><h3>Dépôt de documents</h3><p>Déposez vos pièces justificatives de façon sécurisée. Foundly vérifie la complétude de votre dossier avant envoi.</p></article>
-        <article class="step-card"><span class="step-number">03</span><div class="step-icon-wrap step-icon-wrap--cyan" aria-hidden="true">⌁</div><h3>Suivi en temps réel</h3><p>Suivez votre dossier auprès de chaque organisme, de l'OMPIC à la CNSS, avec des notifications à chaque validation.</p></article>
-        <article class="step-card"><span class="step-number">04</span><div class="step-icon-wrap step-icon-wrap--green" aria-hidden="true">✓</div><h3>Immatriculation obtenue</h3><p>Téléchargez votre extrait RC, identifiant fiscal et attestation CNSS directement depuis Foundly.</p></article>
+        <article class="step-card"><span class="step-number">01</span><div class="step-icon-wrap step-icon-wrap--blue" aria-hidden="true">◎</div><h3>{{ 'home.step1.title' | translate }}</h3><p>{{ 'home.step1.desc' | translate }}</p></article>
+        <article class="step-card"><span class="step-number">02</span><div class="step-icon-wrap step-icon-wrap--indigo" aria-hidden="true">▤</div><h3>{{ 'home.step2.title' | translate }}</h3><p>{{ 'home.step2.desc' | translate }}</p></article>
+        <article class="step-card"><span class="step-number">03</span><div class="step-icon-wrap step-icon-wrap--cyan" aria-hidden="true">⌁</div><h3>{{ 'home.step3.title' | translate }}</h3><p>{{ 'home.step3.desc' | translate }}</p></article>
+        <article class="step-card"><span class="step-number">04</span><div class="step-icon-wrap step-icon-wrap--green" aria-hidden="true">✓</div><h3>{{ 'home.step4.title' | translate }}</h3><p>{{ 'home.step4.desc' | translate }}</p></article>
       </div>
     </div>
   </section>
 
   <section class="formes-section" id="formes">
     <div class="section-container">
-      <div class="section-header"><span class="section-tag">Formes juridiques</span><h2 class="section-title">Quelle structure choisir ?</h2><p class="section-subtitle">Foundly prend en charge les quatre formes juridiques les plus courantes au Maroc.</p></div>
+      <div class="section-header"><span class="section-tag">{{ 'nav.legalForms' | translate }}</span><h2 class="section-title">{{ 'home.forms.title' | translate }}</h2><p class="section-subtitle">{{ 'home.forms.subtitle' | translate }}</p></div>
       <div class="formes-grid">
-        @for (form of legalForms; track form.name) {
+        @for (form of legalForms; track form.id) {
           <article class="forme-card" [class.forme-card--featured]="form.featured">
-            <div class="forme-badge" [style.background]="form.color">{{ form.name }} @if (form.featured) { <span class="badge-popular">Populaire</span> }</div>
-            <ul class="forme-list">@for (item of form.points; track item.text) { <li><span [class.li-check]="item.positive" [class.li-x]="!item.positive">{{ item.positive ? '✓' : '×' }}</span> {{ item.text }}</li> }</ul>
-            <div class="forme-cost"><span class="cost-label">Coût estimé</span><span class="cost-value">{{ form.cost }}</span></div>
-            <a routerLink="/register" class="btn btn-primary btn-sm">Commencer</a>
+            <div class="forme-badge" [style.background]="form.color">{{ form.name }} @if (form.featured) { <span class="badge-popular">{{ 'home.forms.popular' | translate }}</span> }</div>
+            <ul class="forme-list">@for (item of form.points; track item.key) { <li><span [class.li-check]="item.positive" [class.li-x]="!item.positive">{{ item.positive ? '✓' : '×' }}</span> {{ item.text }}</li> }</ul>
+            <div class="forme-cost"><span class="cost-label">{{ 'home.forms.costLabel' | translate }}</span><span class="cost-value">{{ form.cost }}</span></div>
+            <a routerLink="/register" class="btn btn-primary btn-sm">{{ 'home.forms.start' | translate }}</a>
           </article>
         }
       </div>
@@ -99,17 +96,17 @@
 
   <section class="simulator-section" id="simulateur">
     <div class="section-container">
-      <div class="section-header"><span class="section-tag">Simulateur</span><h2 class="section-title">Combien de temps et combien ça coûte ?</h2><p class="section-subtitle">Estimez le délai et le coût de création selon votre forme juridique.</p></div>
+      <div class="section-header"><span class="section-tag">{{ 'nav.simulator' | translate }}</span><h2 class="section-title">{{ 'home.sim.title' | translate }}</h2><p class="section-subtitle">{{ 'home.sim.subtitle' | translate }}</p></div>
       <div class="simulator-card">
         <div class="sim-controls">
-          <div class="sim-field"><label for="sim-forme">Forme juridique</label><select id="sim-forme" [(ngModel)]="selectedForm"><option value="ae">Auto-Entrepreneur</option><option value="sarlau">SARL-AU</option><option value="sarl">SARL</option><option value="sa">SA</option></select></div>
-          <div class="sim-field"><label for="sim-region">Région</label><select id="sim-region" [(ngModel)]="selectedRegion"><option value="casa">Casablanca-Settat</option><option value="rabat">Rabat-Salé-Kénitra</option><option value="tanger">Tanger-Tétouan-Al Hoceïma</option><option value="fes">Fès-Meknès</option><option value="marrakech">Marrakech-Safi</option></select></div>
-          <button type="button" class="btn btn-primary" (click)="runSimulation()">Simuler</button>
+          <div class="sim-field"><label for="sim-forme">{{ 'home.sim.legalForm' | translate }}</label><select id="sim-forme" [(ngModel)]="selectedForm"><option value="ae">{{ 'home.form.ae' | translate }}</option><option value="sarlau">{{ 'home.form.sarlau' | translate }}</option><option value="sarl">{{ 'home.form.sarl' | translate }}</option><option value="sa">{{ 'home.form.sa' | translate }}</option></select></div>
+          <div class="sim-field"><label for="sim-region">{{ 'home.sim.region' | translate }}</label><select id="sim-region" [(ngModel)]="selectedRegion"><option value="casa">{{ 'home.region.casa' | translate }}</option><option value="rabat">{{ 'home.region.rabat' | translate }}</option><option value="tanger">{{ 'home.region.tanger' | translate }}</option><option value="fes">{{ 'home.region.fes' | translate }}</option><option value="marrakech">{{ 'home.region.marrakech' | translate }}</option></select></div>
+          <button type="button" class="btn btn-primary" (click)="runSimulation()">{{ 'home.sim.run' | translate }}</button>
         </div>
         <div class="sim-results">
-          <article class="sim-result-card"><div class="res-icon res-icon--blue" aria-hidden="true">◷</div><div class="res-info"><span class="res-label">Délai estimé</span><span class="res-value">{{ simulation.delay }}</span></div></article>
-          <article class="sim-result-card"><div class="res-icon res-icon--green" aria-hidden="true">＄</div><div class="res-info"><span class="res-label">Coût estimé (hors capital)</span><span class="res-value">{{ simulation.cost }}</span></div></article>
-          <article class="sim-result-card"><div class="res-icon res-icon--purple" aria-hidden="true">⌁</div><div class="res-info"><span class="res-label">Nombre d'étapes</span><span class="res-value">{{ simulation.steps }}</span></div></article>
+          <article class="sim-result-card"><div class="res-icon res-icon--blue" aria-hidden="true">◷</div><div class="res-info"><span class="res-label">{{ 'home.sim.delayLabel' | translate }}</span><span class="res-value">{{ simulation.delay }}</span></div></article>
+          <article class="sim-result-card"><div class="res-icon res-icon--green" aria-hidden="true">＄</div><div class="res-info"><span class="res-label">{{ 'home.sim.costLabel' | translate }}</span><span class="res-value">{{ simulation.cost }}</span></div></article>
+          <article class="sim-result-card"><div class="res-icon res-icon--purple" aria-hidden="true">⌁</div><div class="res-info"><span class="res-label">{{ 'home.sim.stepsLabel' | translate }}</span><span class="res-value">{{ simulation.steps }}</span></div></article>
         </div>
       </div>
     </div>
@@ -117,9 +114,9 @@
 
   <section class="faq-section" id="faq">
     <div class="section-container">
-      <div class="section-header"><span class="section-tag">FAQ</span><h2 class="section-title">Questions fréquentes</h2></div>
+      <div class="section-header"><span class="section-tag">{{ 'nav.faq' | translate }}</span><h2 class="section-title">{{ 'home.faq.title' | translate }}</h2></div>
       <div class="faq-list">
-        @for (item of faqs; track item.question; let index = $index) {
+        @for (item of faqs; track item.key; let index = $index) {
           <article class="faq-item" [class.open]="openFaq === index">
             <button type="button" class="faq-question" [attr.aria-expanded]="openFaq === index" (click)="toggleFaq(index)">{{ item.question }}<span class="faq-arrow" aria-hidden="true">▾</span></button>
             <div class="faq-answer"><p>{{ item.answer }}</p></div>
@@ -130,35 +127,35 @@
   </section>
 
   <section class="cta-section" id="cta">
-    <div class="cta-inner"><div class="cta-orb cta-orb--1"></div><div class="cta-orb cta-orb--2"></div><h2 class="cta-title">Prêt à lancer votre entreprise ?</h2><p class="cta-sub">Créez votre compte gratuitement et commencez votre dossier en moins de 5 minutes.</p><a routerLink="/register" class="btn btn-white btn-lg">Créer un compte, c'est gratuit <span aria-hidden="true">→</span></a></div>
+    <div class="cta-inner"><div class="cta-orb cta-orb--1"></div><div class="cta-orb cta-orb--2"></div><h2 class="cta-title">{{ 'home.cta.title' | translate }}</h2><p class="cta-sub">{{ 'home.cta.sub' | translate }}</p><a routerLink="/register" class="btn btn-white btn-lg">{{ 'home.cta.btn' | translate }}<span aria-hidden="true">→</span></a></div>
   </section>
 </main>
 
 <footer class="footer" id="footer">
   <div class="footer-inner">
-    <div class="footer-brand"><a routerLink="/" class="nav-brand"><span class="logo-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1F3864"/><path d="M8 8h12v3H11v4h8v3h-8v7H8V8z" fill="white"/></svg></span><span class="brand-name">Foundly</span></a><p class="footer-desc">Plateforme de digitalisation de la création d'entreprise au Maroc.</p></div>
+    <div class="footer-brand"><a routerLink="/" class="nav-brand"><span class="logo-icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1F3864"/><path d="M8 8h12v3H11v4h8v3h-8v7H8V8z" fill="white"/></svg></span><span class="brand-name">{{ 'brand.name' | translate }}</span></a><p class="footer-desc">{{ 'home.footer.desc' | translate }}</p></div>
     <div class="footer-links">
       <div class="footer-col">
-        <h4>Plateforme</h4>
-        <a href="#fonctionnement">Comment ça marche</a>
-        <a href="#formes">Formes juridiques</a>
-        <a href="#simulateur">Simulateur</a>
+        <h4>{{ 'home.footer.platform' | translate }}</h4>
+        <a href="#fonctionnement">{{ 'nav.howItWorks' | translate }}</a>
+        <a href="#formes">{{ 'nav.legalForms' | translate }}</a>
+        <a href="#simulateur">{{ 'nav.simulator' | translate }}</a>
       </div>
       <div class="footer-col">
-        <h4>Espaces</h4>
-        <a routerLink="/login">Espace Entrepreneur</a>
-        <a routerLink="/login">Espace Agent CRI</a>
-        <a routerLink="/login">Espace Administration</a>
+        <h4>{{ 'home.footer.spaces' | translate }}</h4>
+        <a routerLink="/login">{{ 'home.footer.entrepreneur' | translate }}</a>
+        <a routerLink="/login">{{ 'home.footer.agent' | translate }}</a>
+        <a routerLink="/login">{{ 'home.footer.admin' | translate }}</a>
       </div>
       <div class="footer-col">
-        <h4>Références légales</h4>
-        <a href="#faq">Loi n°47-18 (CRI)</a>
-        <a href="#faq">Loi n°88-17 (e-création)</a>
-        <a href="#faq">Loi n°09-08 (données)</a>
+        <h4>{{ 'home.footer.legal' | translate }}</h4>
+        <a href="#faq">{{ 'home.footer.law1' | translate }}</a>
+        <a href="#faq">{{ 'home.footer.law2' | translate }}</a>
+        <a href="#faq">{{ 'home.footer.law3' | translate }}</a>
       </div>
     </div>
   </div>
-  <div class="footer-bottom"><p>© 2026 Foundly</p></div>
+  <div class="footer-bottom"><p>{{ 'home.footer.copyright' | translate }}</p></div>
 </footer>
 
-@if (toastMessage) { <div class="foundly-toast" role="status">{{ toastMessage }}</div> }
+@if (toastMessage) { <div class="foundly-toast" role="status">{{ toastMessage | translate }}</div> }

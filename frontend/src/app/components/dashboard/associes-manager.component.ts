@@ -1,5 +1,7 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { TranslationService } from '../../services/translation.service';
 import { FormsModule } from '@angular/forms';
 import { Associe, LegalFormCode } from '../../models/entrepreneur.models';
 import {
@@ -15,18 +17,18 @@ import {
 @Component({
   selector: 'app-associes-manager',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TranslatePipe],
   template: `
     <div class="associes-container">
       <!-- 1. En-tête de section -->
       <div class="manager-header">
         <div>
-          <h4>Actionnariat & Répartition du Capital Social</h4>
+          <h4>{{ 'Actionnariat & Répartition du Capital Social' | translate }}</h4>
           <p class="manager-subtitle">
             @if (legalFormCode === 'SARL_AU') {
-              SARL à associé unique : <strong>1 seul associé actif</strong> détenant <strong>100 % des parts</strong>.
+              {{ 'SARL à associé unique :' | translate }} <strong>{{ '1 seul associé actif' | translate }}</strong> {{ 'détenant' | translate }} <strong>{{ '100 % des parts' | translate }}</strong>.
             } @else {
-              SARL pluripersonnelle : entre <strong>2 et 50 associés fondateurs</strong>.
+              {{ 'SARL pluripersonnelle :' | translate }} {{ 'entre' | translate }} <strong>{{ '2 et 50 associés fondateurs' | translate }}</strong>.
             }
           </p>
         </div>
@@ -38,7 +40,7 @@ import {
               (click)="openAddModal()"
               [disabled]="isMaxReached"
             >
-              + Ajouter un associé
+              {{ '+ Ajouter un associé' | translate }}
             </button>
           }
         </div>
@@ -48,14 +50,14 @@ import {
       <div class="capital-dashboard-card">
         <div class="capital-metric-grid">
           <div class="metric-item">
-            <span class="metric-label">Capital social total</span>
+            <span class="metric-label">{{ 'Capital social total' | translate }}</span>
             <strong class="metric-value primary">{{ formatMoney(capital) }}</strong>
-            <small class="metric-hint">Déclaré à l'étape précédente</small>
+            <small class="metric-hint">{{ "Déclaré à l'étape précédente" | translate }}</small>
           </div>
 
           <div class="metric-item">
             <div class="metric-label-row">
-              <span class="metric-label">Valeur nominale / part</span>
+              <span class="metric-label">{{ 'Valeur nominale / part' | translate }}</span>
               @if (!readonly) {
                 <button
                   type="button"
@@ -63,7 +65,7 @@ import {
                   (click)="isEditingVn = !isEditingVn"
                   title="Modifier la valeur nominale"
                 >
-                  {{ isEditingVn ? 'Fermer' : 'Modifier' }}
+                  {{ (isEditingVn ? 'Fermer' : 'Modifier') | translate }}
                 </button>
               }
             </div>
@@ -79,7 +81,7 @@ import {
                   class="vn-input"
                   placeholder="Ex: 100"
                 />
-                <span class="vn-unit">MAD</span>
+                <span class="vn-unit">{{ 'MAD' | translate }}</span>
               </div>
               <div class="vn-quick-chips">
                 <button type="button" (click)="setValeurNominaleQuick(10)">10</button>
@@ -87,15 +89,13 @@ import {
                 <button type="button" (click)="setValeurNominaleQuick(100)">100</button>
                 <button type="button" (click)="setValeurNominaleQuick(500)">500</button>
                 <button type="button" (click)="setValeurNominaleQuick(1000)">1 000</button>
-              </div>
-            } @else {
-              <strong class="metric-value">{{ formatMoney(valeurNominaleEff) }}</strong>
-              <small class="metric-hint">100 MAD par défaut</small>
+              </div>} @else {<strong class="metric-value">{{ formatMoney(valeurNominaleEff) }}</strong>
+              <small class="metric-hint">{{ '100 MAD par défaut' | translate }}</small>
             }
           </div>
 
           <div class="metric-item">
-            <span class="metric-label">Nombre total de parts</span>
+            <span class="metric-label">{{ 'Nombre total de parts' | translate }}</span>
             <strong class="metric-value">{{ totalPartsAttendu }}</strong>
             <small class="metric-hint">
               {{ formatMoney(capital) }} / {{ formatMoney(valeurNominaleEff) }}
@@ -103,18 +103,18 @@ import {
           </div>
 
           <div class="metric-item" [class.highlight-warning]="partsRestantes > 0" [class.highlight-error]="partsRestantes < 0" [class.highlight-success]="summary.isComplete">
-            <span class="metric-label">Reste à attribuer</span>
+            <span class="metric-label">{{ 'Reste à attribuer' | translate }}</span>
             <strong class="metric-value">
               @if (partsRestantes === 0) {
-                0 part (0 MAD)
+                {{ '0 part (0 MAD)' | translate }}
               } @else if (partsRestantes > 0) {
-                {{ partsRestantes }} part{{ partsRestantes > 1 ? 's' : '' }} ({{ formatMoney(capitalRestant) }})
+                {{ partsRestantes }} {{ 'parts' | translate }} ({{ formatMoney(capitalRestant) }})
               } @else {
-                {{ -partsRestantes }} part{{ -partsRestantes > 1 ? 's' : '' }} en trop
+                {{ -partsRestantes }} {{ 'parts' | translate }} {{ 'en trop' | translate }}
               }
             </strong>
             <small class="metric-hint">
-              {{ summary.isComplete ? 'Capital intégralement réparti' : partsRestantes > 0 ? 'Répartition incomplète' : 'Dépassement du capital' }}
+              {{ (summary.isComplete ? 'Capital intégralement réparti' : partsRestantes > 0 ? 'Répartition incomplète' : 'Dépassement du capital') | translate }}
             </small>
           </div>
         </div>
@@ -122,9 +122,9 @@ import {
         <!-- 3. Indicateur Visuel de Répartition (Progress bar) -->
         <div class="allocation-progress-wrapper">
           <div class="progress-labels">
-            <span>Progression de la répartition : <strong>{{ summary.pourcentageTotalAttribue }}%</strong></span>
+            <span>{{ 'Progression de la répartition :' | translate }}<strong>{{ summary.pourcentageTotalAttribue }}%</strong></span>
             <span class="progress-counts">
-              {{ summary.sumPartsAttribuees }} / {{ totalPartsAttendu }} parts attribuées
+              {{ summary.sumPartsAttribuees }} / {{ totalPartsAttendu }} {{ 'parts attribuées' | translate }}
               ({{ formatMoney(summary.sumApportsAttribues) }} / {{ formatMoney(capital) }})
             </span>
           </div>
@@ -149,7 +149,7 @@ import {
                 class="btn btn-sm btn-action-quick"
                 (click)="autoAttribuerSarlAu()"
               >
-                ⚡ Attribuer 100 % des parts à l’associé unique ({{ totalPartsAttendu }} parts)
+                {{ 'Attribuer 100 % des parts à l’associé unique' | translate }} ({{ totalPartsAttendu }} {{ 'parts' | translate }})
               </button>
             }
             @if (legalFormCode === 'SARL' && partsRestantes > 0 && activeAssocies.length >= 2) {
@@ -158,7 +158,7 @@ import {
                 class="btn btn-sm btn-action-quick"
                 (click)="repartirEquitablement()"
               >
-                ⚖️ Répartir les {{ partsRestantes }} parts restantes équitablement
+                {{ 'Répartir les parts restantes équitablement' | translate }} ({{ partsRestantes }})
               </button>
             }
           </div>
@@ -171,13 +171,13 @@ import {
           @for (err of summary.errors; track err) {
             <div class="alert-item error">
               <span class="alert-icon">🚫</span>
-              <span>{{ err }}</span>
+              <span>{{ err | translate }}</span>
             </div>
           }
           @for (warn of summary.warnings; track warn) {
             <div class="alert-item warning">
               <span class="alert-icon">⚠️</span>
-              <span>{{ warn }}</span>
+              <span>{{ warn | translate }}</span>
             </div>
           }
         </div>
@@ -186,28 +186,24 @@ import {
       <!-- 5. Tableau dynamique des associés et détention -->
       @if (activeAssocies.length === 0) {
         <div class="empty-state">
-          <p>Aucun associé actif déclaré pour le moment.</p>
+          <p>{{ 'Aucun associé actif déclaré pour le moment.' | translate }}</p>
           @if (!readonly) {
-            <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">
-              Ajouter le premier associé
-            </button>
+            <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">{{ 'Ajouter le premier associé' | translate }}</button>
           }
-        </div>
-      } @else {
-        <div class="table-card">
+        </div>} @else {<div class="table-card">
           <div class="table-responsive">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Associé fondateur</th>
-                  <th>Pièce d’identité</th>
-                  <th>Nationalité</th>
-                  <th class="text-right">Parts</th>
-                  <th class="text-right">Apport en numéraire</th>
-                  <th class="text-center">Détention</th>
-                  <th class="text-center">Répartition</th>
+                  <th>{{ 'Associé fondateur' | translate }}</th>
+                  <th>{{ 'Pièce d’identité' | translate }}</th>
+                  <th>{{ 'Nationalité' | translate }}</th>
+                  <th class="text-right">{{ 'Parts' | translate }}</th>
+                  <th class="text-right">{{ 'Apport en numéraire' | translate }}</th>
+                  <th class="text-center">{{ 'Détention' | translate }}</th>
+                  <th class="text-center">{{ 'Répartition' | translate }}</th>
                   @if (!readonly) {
-                    <th class="text-center">Actions</th>
+                    <th class="text-center">{{ 'Actions' | translate }}</th>
                   }
                 </tr>
               </thead>
@@ -238,9 +234,7 @@ import {
                             [disabled]="partsRestantes <= 0"
                             title="Ajouter 1 part"
                           >+</button>
-                        </div>
-                      } @else {
-                        <strong>{{ associe.nombreParts }}</strong>
+                        </div>} @else {<strong>{{ associe.nombreParts }}</strong>
                       }
                     </td>
                     <td class="text-right">
@@ -273,7 +267,7 @@ import {
               </tbody>
               <tfoot>
                 <tr class="table-total-row">
-                  <td colspan="3"><strong>Total des parts et apports attribués</strong></td>
+                  <td colspan="3"><strong>{{ 'Total des parts et apports attribués' | translate }}</strong></td>
                   <td class="text-right"><strong>{{ summary.sumPartsAttribuees }} / {{ totalPartsAttendu }}</strong></td>
                   <td class="text-right"><strong>{{ formatMoney(summary.sumApportsAttribues) }} / {{ formatMoney(capital) }}</strong></td>
                   <td class="text-center">
@@ -295,7 +289,7 @@ import {
           <details>
             <summary class="inactive-summary">
               Associés désactivés / retirés ({{ inactiveAssocies.length }})
-              <small class="text-muted">— historique préservé conformément à la règle RG12</small>
+              <small class="text-muted">{{ '— historique préservé conformément à la règle RG12' | translate }}</small>
             </summary>
             <div class="inactive-list">
               @for (associe of inactiveAssocies; track associe.cinOuPasseport || associe.id || $index) {
@@ -306,9 +300,7 @@ import {
                     <small>Dernière détention : {{ associe.nombreParts }} part(s)</small>
                   </div>
                   @if (!readonly) {
-                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reactivateAssocie(associe)">
-                      Réactiver cet associé
-                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" (click)="reactivateAssocie(associe)">{{ 'Réactiver cet associé' | translate }}</button>
                   }
                 </div>
               }
@@ -322,50 +314,50 @@ import {
         <div class="modal-backdrop" (click)="closeModal()">
           <div class="modal-card" (click)="$event.stopPropagation()">
             <header class="modal-header">
-              <h3>{{ editingIndex !== null ? 'Modifier l’associé' : 'Ajouter un associé' }}</h3>
+              <h3>{{ (editingIndex !== null ? 'Modifier l’associé' : 'Ajouter un associé') | translate }}</h3>
               <button type="button" class="close-btn" (click)="closeModal()">✕</button>
             </header>
             <div class="modal-body">
               <div class="form-row">
                 <label class="form-group">
-                  <span>Prénom <b>*</b></span>
+                  <span>{{ 'Prénom' | translate }}<b>*</b></span>
                   <input type="text" [(ngModel)]="currentForm.prenom" placeholder="Prénom" maxlength="100" />
                 </label>
                 <label class="form-group">
-                  <span>Nom <b>*</b></span>
+                  <span>{{ 'Nom' | translate }}<b>*</b></span>
                   <input type="text" [(ngModel)]="currentForm.nom" placeholder="Nom de famille" maxlength="100" />
                 </label>
               </div>
 
               <div class="form-row">
                 <label class="form-group">
-                  <span>CIN ou Passeport <b>*</b></span>
+                  <span>{{ 'CIN ou Passeport' | translate }}<b>*</b></span>
                   <input type="text" [(ngModel)]="currentForm.cinOuPasseport" placeholder="Ex: AB123456" maxlength="30" />
                 </label>
                 <label class="form-group">
-                  <span>Nationalité <b>*</b></span>
+                  <span>{{ 'Nationalité' | translate }}<b>*</b></span>
                   <input type="text" [(ngModel)]="currentForm.nationalite" placeholder="Ex: Marocaine" maxlength="50" />
                 </label>
               </div>
 
               <label class="form-group full">
-                <span>Adresse de domicile <b>*</b></span>
+                <span>{{ 'Adresse de domicile' | translate }}<b>*</b></span>
                 <input type="text" [(ngModel)]="currentForm.adresse" placeholder="Adresse complète" maxlength="255" />
               </label>
 
               <div class="form-row">
                 <label class="form-group">
-                  <span>Nombre de parts sociales <b>*</b></span>
+                  <span>{{ 'Nombre de parts sociales' | translate }}<b>*</b></span>
                   <input
                     type="number"
                     min="1"
                     [(ngModel)]="currentForm.nombreParts"
                     (ngModelChange)="onPartsChange()"
                   />
-                  <small class="hint">Minimum 1 part requise</small>
+                  <small class="hint">{{ 'Minimum 1 part requise' | translate }}</small>
                 </label>
                 <label class="form-group">
-                  <span>Apport en numéraire (MAD)</span>
+                  <span>{{ 'Apport en numéraire (MAD)' | translate }}</span>
                   <input
                     type="text"
                     [value]="formatMoney(currentForm.montantApport)"
@@ -377,11 +369,11 @@ import {
               </div>
 
               @if (modalError) {
-                <div class="form-error-msg">{{ modalError }}</div>
+                <div class="form-error-msg">{{ modalError | translate }}</div>
               }
             </div>
             <footer class="modal-footer">
-              <button type="button" class="btn btn-outline" (click)="closeModal()">Annuler</button>
+              <button type="button" class="btn btn-outline" (click)="closeModal()">{{ 'Annuler' | translate }}</button>
               <button type="button" class="btn btn-primary" (click)="saveAssocie()">
                 {{ editingIndex !== null ? 'Valider les modifications' : 'Ajouter l’associé' }}
               </button>

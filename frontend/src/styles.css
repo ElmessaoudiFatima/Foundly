@@ -4,6 +4,7 @@
    =================================================================== */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap');
 
 /* ── DESIGN TOKENS ───────────────────────────────────────────────── */
 :root {
@@ -1387,4 +1388,28 @@ input:-webkit-autofill:active {
 @keyframes toast-in {
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RTL (arabe) ─────────────────────────────────────────────────── */
+body.rtl-layout,
+html[dir='rtl'] body {
+  font-family: 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
+}
+
+html[dir='rtl'] .notification-panel {
+  inset-inline-end: 0;
+  inset-inline-start: auto;
+}
+
+html[dir='rtl'] .nav-actions,
+html[dir='rtl'] .dash-nav-actions,
+html[dir='rtl'] .admin-topbar,
+html[dir='rtl'] .auth-header {
+  direction: rtl;
+}
+
+html[dir='rtl'] .admin-sidebar,
+html[dir='rtl'] .sidebar {
+  border-inline-end: 1px solid var(--border);
+  border-inline-start: none;
 }

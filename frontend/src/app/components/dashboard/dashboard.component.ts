@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
@@ -12,6 +12,9 @@ import {
 } from '../../models/entrepreneur.models';
 import { AssociesManagerComponent } from './associes-manager.component';
 import { GerantsManagerComponent } from './gerants-manager.component';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LanguageSwitcherComponent } from '../shared/language-switcher.component';
+import { TranslationService } from '../../services/translation.service';
 import {
   isCapitalDivisibleByNominal,
   computeTotalParts,
@@ -26,46 +29,72 @@ type WizardMode = 'create' | 'edit';
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule, AssociesManagerComponent, GerantsManagerComponent],
+  imports: [CommonModule, FormsModule, AssociesManagerComponent, GerantsManagerComponent, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.css']
 })
 export class DashboardComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly i18n = inject(TranslationService);
   private readonly dossierService = inject(DossierService);
   private readonly documentService = inject(DocumentService);
   private readonly paymentService = inject(PaymentService);
   private readonly notificationService = inject(NotificationService);
 
   readonly user = this.authService.currentUser;
-  readonly legalForms: { code: LegalFormCode; title: string; summary: string }[] = [
-    { code: 'AUTO_ENTREPRENEUR', title: 'Auto-entrepreneur', summary: 'Démarrez seul avec un parcours administratif allégé.' },
-    { code: 'SARL_AU', title: 'SARL à associé unique', summary: 'Une société structurée pour un seul associé.' },
-    { code: 'SARL', title: 'SARL', summary: 'Un cadre souple pour un projet à plusieurs associés.' },
-    { code: 'SA', title: 'Société anonyme', summary: 'Pour les projets à capital et gouvernance étendus.' }
+  private readonly legalFormDefs: { code: LegalFormCode; titleKey: string; summaryKey: string }[] = [
+    { code: 'AUTO_ENTREPRENEUR', titleKey: 'dash.form.auto.title', summaryKey: 'dash.form.auto.summary' },
+    { code: 'SARL_AU', titleKey: 'dash.form.sarl_au.title', summaryKey: 'dash.form.sarl_au.summary' },
+    { code: 'SARL', titleKey: 'dash.form.sarl.title', summaryKey: 'dash.form.sarl.summary' },
+    { code: 'SA', titleKey: 'dash.form.sa.title', summaryKey: 'dash.form.sa.summary' }
   ];
-  readonly workflowPreviews: Record<LegalFormCode, { title: string; rule: string; steps: string[] }> = {
+
+  get legalForms(): { code: LegalFormCode; title: string; summary: string }[] {
+    this.i18n.lang();
+    return this.legalFormDefs.map((f) => ({
+      code: f.code,
+      title: this.i18n.t(f.titleKey),
+      summary: this.i18n.t(f.summaryKey)
+    }));
+  }
+
+  private readonly workflowPreviewsFr: Record<LegalFormCode, { title: string; rule: string; steps: string[] }> = {
     AUTO_ENTREPRENEUR: {
-      title: 'Parcours simplifié · 4 étapes',
-      rule: 'Sans certificat négatif, statuts, capital ni immatriculation au Registre de Commerce.',
+      title: 'dash.wf.auto.title',
+      rule: 'dash.wf.auto.rule',
       steps: ['Éligibilité au statut', 'Dépôt du formulaire RNAE', 'Contrôle de conformité', 'Attribution de la carte et de l’identifiant']
     },
     SARL_AU: {
-      title: 'Parcours société · 8 étapes',
-      rule: 'Le blocage du capital est requis uniquement au-delà de 100 000 DH.',
+      title: 'dash.wf.corp.title',
+      rule: 'dash.wf.corp.rule',
       steps: ['Certificat négatif OMPIC', 'Statuts signés', 'Blocage du capital si requis', 'Dépôt et contrôle CRI', 'Registre de Commerce', 'Identifiant fiscal', 'Affiliation CNSS', 'Publication légale']
     },
     SARL: {
-      title: 'Parcours société · 8 étapes',
-      rule: 'Le blocage du capital est requis uniquement au-delà de 100 000 DH.',
+      title: 'dash.wf.corp.title',
+      rule: 'dash.wf.corp.rule',
       steps: ['Certificat négatif OMPIC', 'Statuts signés', 'Blocage du capital si requis', 'Dépôt et contrôle CRI', 'Registre de Commerce', 'Identifiant fiscal', 'Affiliation CNSS', 'Publication légale']
     },
     SA: {
-      title: 'Parcours société · 8 étapes',
-      rule: 'Le blocage du capital est toujours requis pour une SA.',
+      title: 'dash.wf.corp.title',
+      rule: 'dash.wf.sa.rule',
       steps: ['Certificat négatif OMPIC', 'Statuts signés', 'Blocage du capital', 'Dépôt et contrôle CRI', 'Registre de Commerce', 'Identifiant fiscal', 'Affiliation CNSS', 'Publication légale']
     }
   };
+
+  get workflowPreviews(): Record<LegalFormCode, { title: string; rule: string; steps: string[] }> {
+    this.i18n.lang();
+    const out = {} as Record<LegalFormCode, { title: string; rule: string; steps: string[] }>;
+    for (const code of Object.keys(this.workflowPreviewsFr) as LegalFormCode[]) {
+      const p = this.workflowPreviewsFr[code];
+      out[code] = {
+        title: this.i18n.t(p.title),
+        rule: this.i18n.t(p.rule),
+        steps: p.steps.map((s) => this.i18n.fr(s))
+      };
+    }
+    return out;
+  }
+
   readonly regions = [
     'Tanger-Tétouan-Al Hoceïma', 'Casablanca-Settat', 'Rabat-Salé-Kénitra', 'Marrakech-Safi',
     'Fès-Meknès', 'Souss-Massa', 'Oriental', 'Béni Mellal-Khénifra', 'Drâa-Tafilalet',
@@ -82,8 +111,11 @@ export class DashboardComponent implements OnInit {
   isLoadingDossiers = false;
 
   selectedDossier: DossierDetail | null = null;
+  private selectedDossierSource: DossierDetail | null = null;
   checklist: ChecklistItem[] = [];
+  private checklistSource: ChecklistItem[] = [];
   auditEvents: AuditEvent[] = [];
+  private auditEventsSource: AuditEvent[] = [];
   payments: Payment[] = [];
   isLoadingDetail = false;
   isLoadingChecklist = false;
@@ -115,6 +147,7 @@ export class DashboardComponent implements OnInit {
 
   isNotificationsOpen = false;
   notifications: NotificationItem[] = [];
+  private notificationsSource: NotificationItem[] = [];
   unreadCount = 0;
   isLoadingNotifications = false;
 
@@ -122,6 +155,13 @@ export class DashboardComponent implements OnInit {
   isSubmitting = false;
   toastMessage = '';
   private toastTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    effect(() => {
+      this.i18n.lang();
+      this.applyLocalization();
+    });
+  }
 
   ngOnInit(): void {
     this.loadDossiers();
@@ -172,7 +212,12 @@ export class DashboardComponent implements OnInit {
   }
 
   get draftLabel(): string {
-    return this.wizardMode === 'create' ? 'Nouveau dossier' : `Modifier ${this.selectedDossier?.reference ?? 'le dossier'}`;
+    this.i18n.lang();
+    if (this.wizardMode === 'create') {
+      return this.i18n.t('dash.wizard.newDossier');
+    }
+    const ref = this.selectedDossier?.reference ?? this.i18n.fr('le dossier');
+    return `${this.i18n.t('dash.detail.edit')} ${ref}`;
   }
 
   get canChangeLegalForm(): boolean {
@@ -188,13 +233,14 @@ export class DashboardComponent implements OnInit {
   }
 
   get capitalRuleHint(): string {
+    this.i18n.lang();
     if (this.dossierForm.legalFormCode === 'AUTO_ENTREPRENEUR') {
-      return 'Aucun capital social ni attestation bancaire ne sont requis pour ce statut.';
+      return this.i18n.fr('Aucun capital social ni attestation bancaire ne sont requis pour ce statut.');
     }
     if (this.dossierForm.legalFormCode === 'SA') {
-      return 'Le blocage du capital est obligatoire pour une SA. Un minimum indicatif de 300 000 DH est recommandé par la fiche de la plateforme.';
+      return this.i18n.fr('Le blocage du capital est obligatoire pour une SA. Un minimum indicatif de 300 000 DH est recommandé par la fiche de la plateforme.');
     }
-    return 'Le blocage du capital est requis uniquement si le capital dépasse 100 000 DH.';
+    return this.i18n.fr('Le blocage du capital est requis uniquement si le capital dépasse 100 000 DH.');
   }
 
   get maxWizardSteps(): number {
@@ -270,7 +316,8 @@ export class DashboardComponent implements OnInit {
     this.view = 'detail';
     this.dossierService.getDossier(dossierId).subscribe({
       next: (dossier) => {
-        this.selectedDossier = dossier;
+        this.selectedDossierSource = dossier;
+        this.selectedDossier = this.localizeDossier(dossier);
         this.isLoadingDetail = false;
         this.loadDossierExtras(dossier.id);
       },
@@ -285,8 +332,11 @@ export class DashboardComponent implements OnInit {
   backToList(): void {
     this.view = 'list';
     this.selectedDossier = null;
+    this.selectedDossierSource = null;
     this.checklist = [];
+    this.checklistSource = [];
     this.auditEvents = [];
+    this.auditEventsSource = [];
     this.payments = [];
     this.loadDossiers();
   }
@@ -294,12 +344,20 @@ export class DashboardComponent implements OnInit {
   private loadDossierExtras(dossierId: string): void {
     this.isLoadingChecklist = true;
     this.dossierService.getChecklist(dossierId).subscribe({
-      next: (items) => { this.checklist = items ?? []; this.isLoadingChecklist = false; },
+      next: (items) => {
+        this.checklistSource = items ?? [];
+        this.checklist = this.mapChecklist(this.checklistSource);
+        this.isLoadingChecklist = false;
+      },
       error: () => { this.checklist = []; this.isLoadingChecklist = false; this.showToast('La checklist documentaire n’a pas pu être chargée.'); }
     });
     this.isLoadingAudit = true;
     this.dossierService.getAuditEvents(dossierId).subscribe({
-      next: (response) => { this.auditEvents = response.items ?? []; this.isLoadingAudit = false; },
+      next: (response) => {
+        this.auditEventsSource = response.items ?? [];
+        this.auditEvents = this.mapAuditEvents(this.auditEventsSource);
+        this.isLoadingAudit = false;
+      },
       error: () => { this.auditEvents = []; this.isLoadingAudit = false; }
     });
     this.paymentService.getPayments(dossierId).subscribe({
@@ -750,7 +808,12 @@ export class DashboardComponent implements OnInit {
   loadNotifications(): void {
     this.isLoadingNotifications = true;
     this.notificationService.getNotifications(undefined, 0, 15).subscribe({
-      next: (response) => { this.notifications = response.items ?? []; this.unreadCount = response.unreadCount ?? 0; this.isLoadingNotifications = false; },
+      next: (response) => {
+        this.notificationsSource = response.items ?? [];
+        this.notifications = this.mapNotifications(this.notificationsSource);
+        this.unreadCount = response.unreadCount ?? 0;
+        this.isLoadingNotifications = false;
+      },
       error: () => { this.isLoadingNotifications = false; }
     });
   }
@@ -776,14 +839,145 @@ export class DashboardComponent implements OnInit {
     this.authService.logout().subscribe({ next: () => this.isLoggingOut = false, error: () => this.isLoggingOut = false });
   }
 
-  statusLabel(status: DossierStatus): string {
-    return { BROUILLON: 'Brouillon', SOUMIS: 'Soumis', EN_COURS: 'En cours', A_CORRIGER: 'À corriger', FINALISE: 'Finalisé' }[status];
+  private applyLocalization(): void {
+    if (this.selectedDossierSource) {
+      this.selectedDossier = this.localizeDossier(this.selectedDossierSource);
+    }
+    if (this.checklistSource.length) {
+      this.checklist = this.mapChecklist(this.checklistSource);
+    }
+    if (this.auditEventsSource.length) {
+      this.auditEvents = this.mapAuditEvents(this.auditEventsSource);
+    }
+    if (this.notificationsSource.length) {
+      this.notifications = this.mapNotifications(this.notificationsSource);
+    }
   }
 
-  stepStatusLabel(status: string): string { return { EN_ATTENTE: 'À venir', EN_COURS: 'En cours', VALIDEE: 'Validée', REJETEE: 'À corriger' }[status] ?? status; }
-  legalFormLabel(code: LegalFormCode): string { return this.legalForms.find(form => form.code === code)?.title ?? code.replace('_', ' '); }
-  formatMoney(value: number | null | undefined): string { return new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD', maximumFractionDigits: 2 }).format(value ?? 0); }
-  formatDate(value: string | null | undefined): string { return value ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '—'; }
+  private localizeDossier(dossier: DossierDetail): DossierDetail {
+    return {
+      ...dossier,
+      rejectionReason: dossier.rejectionReason ? this.i18n.fr(dossier.rejectionReason) : dossier.rejectionReason,
+      steps: (dossier.steps ?? []).map((step) => ({
+        ...step,
+        label: this.i18n.fr(step.label),
+        organizationName: this.i18n.fr(step.organizationName ?? 'Guichet Foundly'),
+        rejectionReason: step.rejectionReason ? this.i18n.fr(step.rejectionReason) : step.rejectionReason
+      }))
+    };
+  }
+
+  private mapChecklist(items: ChecklistItem[]): ChecklistItem[] {
+    return items.map((item) => ({ ...item, label: this.i18n.fr(item.label) }));
+  }
+
+  private mapAuditEvents(events: AuditEvent[]): AuditEvent[] {
+    return events.map((event) => ({
+      ...event,
+      action: this.i18n.fr(event.action),
+      details: event.details ? this.i18n.fr(event.details) : event.details,
+      reason: event.reason ? this.i18n.fr(event.reason) : event.reason
+    }));
+  }
+
+  private mapNotifications(items: NotificationItem[]): NotificationItem[] {
+    return items.map((n) => ({
+      ...n,
+      title: this.i18n.fr(n.title),
+      body: this.i18n.fr(n.body)
+    }));
+  }
+
+  regionLabel(region: string): string {
+    return this.i18n.fr(region);
+  }
+
+  submitDetailButtonLabel(): string {
+    if (this.isSubmitting) return this.i18n.fr('Envoi…');
+    if (this.selectedDossier?.status === 'A_CORRIGER') return this.i18n.fr('Envoyer mes corrections');
+    return this.i18n.fr('Soumettre le dossier');
+  }
+
+  checklistStatusLine(): string {
+    if (this.isLoadingChecklist) return this.i18n.fr('Actualisation…');
+    if (this.pendingDocumentsCount) {
+      return `${this.pendingDocumentsCount} ${this.i18n.fr('pièce(s) obligatoire(s) manquante(s)')}`;
+    }
+    return this.i18n.fr('Toutes les pièces requises sont déposées.');
+  }
+
+  stepDurationLine(step: StepTracking): string | null {
+    if (!step.indicativeDurationDays) return null;
+    return `${this.i18n.fr('délai indicatif :')} ${step.indicativeDurationDays} ${this.i18n.fr('j')}`;
+  }
+
+  paymentStepActionLabel(): string {
+    return this.isStartingPayment ? this.i18n.fr('Initialisation…') : this.i18n.fr('Payer les frais');
+  }
+
+  unreadNotificationsLabel(): string {
+    const n = this.unreadCount;
+    return n <= 1
+      ? this.i18n.t('dash.notifications.unread', { count: n })
+      : this.i18n.t('dash.notifications.unreadPlural', { count: n });
+  }
+
+  companyNameFieldLabel(): string {
+    return this.isAutoEntrepreneur
+      ? this.i18n.fr('Nom commercial envisagé')
+      : this.i18n.fr('Nom envisagé de l’entreprise');
+  }
+
+  statusLabel(status: DossierStatus): string {
+    const key: Record<DossierStatus, string> = {
+      BROUILLON: 'dash.status.brouillon',
+      SOUMIS: 'dash.status.soumis',
+      EN_COURS: 'dash.status.en_cours',
+      A_CORRIGER: 'dash.status.a_corriger',
+      FINALISE: 'dash.status.finalise'
+    };
+    return this.i18n.t(key[status] ?? status);
+  }
+
+  stepStatusLabel(status: string): string {
+    const fr = { EN_ATTENTE: 'À venir', EN_COURS: 'En cours', VALIDEE: 'Validée', REJETEE: 'À corriger' }[status] ?? status;
+    return this.i18n.fr(fr);
+  }
+
+  legalFormLabel(code: LegalFormCode): string {
+    const def = this.legalFormDefs.find((f) => f.code === code);
+    return def ? this.i18n.t(def.titleKey) : this.i18n.fr(code.replace('_', ' '));
+  }
+
+  stepLabel(label: string | null | undefined): string {
+    return label ? this.i18n.fr(label) : this.i18n.t('dash.step.prep');
+  }
+
+  formatMoney(value: number | null | undefined): string {
+    const locale = this.i18n.lang() === 'ar' ? 'ar-MA' : 'fr-MA';
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: 'MAD', maximumFractionDigits: 2 }).format(value ?? 0);
+  }
+
+  formatDate(value: string | null | undefined): string {
+    if (!value) return '—';
+    return this.i18n.formatDateLocale(new Date(value), { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  paginationLabel(): string {
+    return this.i18n.t('dash.pagination.page', {
+      current: this.dossierPage + 1,
+      total: this.dossierTotalPages
+    });
+  }
+
+  governanceFoundersSummary(founders: number, managers: number): string {
+    return this.i18n.t('dash.governance.foundersSummary', { founders, managers });
+  }
+
+  checklistRequirementLabel(required: boolean): string {
+    const tag = required ? this.i18n.t('dash.checklist.requiredTag') : this.i18n.t('dash.checklist.optional');
+    return `${tag} · ${this.i18n.t('dash.checklist.fileHint')}`;
+  }
 
   private emptyDossierForm(): DossierPayload {
     return {
@@ -820,7 +1014,6 @@ export class DashboardComponent implements OnInit {
   }
   private showToast(message: string): void {
     this.toastMessage = message;
-    if (this.toastTimer) clearTimeout(this.toastTimer);
     this.toastTimer = setTimeout(() => this.toastMessage = '', 4200);
   }
 }

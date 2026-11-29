@@ -1,45 +1,43 @@
 <main class="review-page">
-  <button class="back-link" type="button" (click)="back.emit()">← Retour à {{ fromHistory ? 'l’historique' : 'la file d’attente' }}</button>
+  <button class="back-link" type="button" (click)="back.emit()">← {{ (fromHistory ? 'Retour à l’historique' : 'Retour à la file d’attente') | translate }}</button>
 
   <div class="loading-state" *ngIf="loading">
     <div class="skeleton skeleton-title"></div>
     <div class="skeleton skeleton-stepper"></div>
     <div class="skeleton skeleton-card"></div>
-    <span>Chargement du dossier et de ses documents…</span>
+    <span>{{ 'Chargement du dossier et de ses documents…' | translate }}</span>
   </div>
 
   <section class="error-state" *ngIf="!loading && loadingError">
-    <h1>{{ notFound ? 'Dossier indisponible' : 'Impossible d’afficher le dossier' }}</h1>
+    <h1>{{ (notFound ? 'Dossier indisponible' : 'Impossible d’afficher le dossier') | translate }}</h1>
     <p>{{ loadingError }}</p>
-    <button class="button button-outline" type="button" (click)="load(dossierId)">Réessayer</button>
+    <button class="button button-outline" type="button" (click)="load(dossierId)">{{ 'Réessayer' | translate }}</button>
   </section>
 
   <ng-container *ngIf="!loading && !loadingError && dossier as d">
     <header class="review-header">
       <div class="header-copy">
-        <div class="eyebrow">DOSSIER {{ d.reference }}</div>
+        <div class="eyebrow">{{ 'DOSSIER' | translate }} {{ d.reference }}</div>
         <div class="title-line">
-          <h1>{{ d.proposedCompanyName || d.nomEntreprise || 'Dénomination non renseignée' }}</h1>
+          <h1>{{ d.proposedCompanyName || d.nomEntreprise || ('Dénomination non renseignée' | translate) }}</h1>
           <span class="status-pill" [class.status-running]="currentStatusLabel === 'En cours'"
             [class.status-correct]="currentStatusLabel === 'À corriger'">{{ currentStatusLabel }}</span>
-          <span class="resubmitted-pill" *ngIf="isResubmitted">Resoumis</span>
+          <span class="resubmitted-pill" *ngIf="isResubmitted">{{ 'Resoumis' | translate }}</span>
         </div>
-        <p class="subtitle">{{ d.entrepreneurNom || 'Entrepreneur' }} · {{ d.formeJuridique || d.legalFormCode || 'Forme juridique non renseignée' }} · {{ d.region || 'Région non renseignée' }}</p>
-        <button class="text-link" type="button" *ngIf="previousRejectionReason" (click)="showPreviousRejection = true">
-          Voir le motif du rejet précédent
-        </button>
+        <p class="subtitle">{{ d.entrepreneurNom || ('Entrepreneur' | translate) }} · {{ (d.formeJuridique || d.legalFormCode || 'Forme juridique non renseignée') | translate }} · {{ (d.region || 'Région non renseignée') | translate }}</p>
+        <button class="text-link" type="button" *ngIf="previousRejectionReason" (click)="showPreviousRejection = true">{{ 'Voir le motif du rejet précédent' | translate }}</button>
       </div>
       <aside class="actionable-card">
-        <span class="eyebrow">ÉTAPE ACTIONNABLE</span>
-        <strong>{{ currentStep ? stepLabel(currentStep) : 'Aucune étape active' }}</strong>
-        <span>En attente depuis {{ getWaitLabel(currentStep?.startedAt || queueItem?.etapeStartedAt || null) }}</span>
-        <span class="overdue" *ngIf="isOverdue()">Délai dépassé · {{ queueItem?.deadlineAt | date:'dd/MM/yyyy' }}</span>
+        <span class="eyebrow">{{ 'ÉTAPE ACTIONNABLE' | translate }}</span>
+        <strong>{{ currentStep ? stepLabel(currentStep) : ('Aucune étape active' | translate) }}</strong>
+        <span>{{ 'En attente depuis' | translate }} {{ getWaitLabel(currentStep?.startedAt || queueItem?.etapeStartedAt || null) }}</span>
+        <span class="overdue" *ngIf="isOverdue()">{{ 'Délai dépassé' | translate }} · {{ queueItem?.deadlineAt | date:'dd/MM/yyyy' }}</span>
       </aside>
     </header>
 
     <div class="info-banner">
       <span class="lock-icon" aria-hidden="true">▣</span>
-      <span>Votre action est limitée à l’étape « <strong>{{ currentStep ? stepLabel(currentStep) : 'Consultation' }}</strong> ». Les décisions précédentes sont consultables mais non modifiables.</span>
+      <span>{{ 'Votre action est limitée à l’étape «' | translate }}<strong>{{ currentStep ? stepLabel(currentStep) : 'Consultation' }}</strong>{{ '». Les décisions précédentes sont consultables mais non modifiables.' | translate }}</span>
     </div>
 
     <nav class="workflow" aria-label="Progression du dossier">
@@ -61,8 +59,8 @@
       <div class="main-column">
         <section class="card">
           <div class="card-heading">
-            <div><span class="card-kicker">ENTREPRISE</span><h2>Données de l’entreprise</h2></div>
-            <button type="button" class="text-link" (click)="showCompanyDetails = true">Voir la fiche complète</button>
+            <div><span class="card-kicker">{{ 'ENTREPRISE' | translate }}</span><h2>{{ 'Données de l’entreprise' | translate }}</h2></div>
+            <button type="button" class="text-link" (click)="showCompanyDetails = true">{{ 'Voir la fiche complète' | translate }}</button>
           </div>
           <div class="company-grid">
             <div class="company-field" *ngFor="let field of companyFields">
@@ -73,29 +71,29 @@
 
         <section class="card">
           <div class="card-heading">
-            <div><span class="card-kicker">CONTRÔLE DE L’ÉTAPE</span><h2>Checklist · Agent {{ organizationCode }}</h2></div>
-            <span class="counter">{{ checkedCount }}/{{ config?.checklist?.length || 0 }} vérifiés</span>
+            <div><span class="card-kicker">{{ 'CONTRÔLE DE L’ÉTAPE' | translate }}</span><h2>{{ 'Checklist' | translate }} · {{ 'Agent' | translate }} {{ organizationCode }}</h2></div>
+            <span class="counter">{{ checkedCount }}/{{ config?.checklist?.length || 0 }} {{ 'vérifiés' | translate }}</span>
           </div>
           <label class="check-row" *ngFor="let item of config?.checklist">
             <input type="checkbox" [checked]="checklist[item.key] === true" [disabled]="!isClaimedByCurrentAgent || isReadOnly"
               (change)="onChecklistChange(item.key, $event)">
-            <span class="check-box"></span><span>{{ item.label }}</span>
+            <span class="check-box"></span><span>{{ item.label | translate }}</span>
           </label>
-          <p class="muted" *ngIf="!isClaimedByCurrentAgent">La checklist est disponible après la prise en charge du dossier.</p>
+          <p class="muted" *ngIf="!isClaimedByCurrentAgent">{{ 'La checklist est disponible après la prise en charge du dossier.' | translate }}</p>
         </section>
 
         <section class="card">
           <div class="card-heading">
-            <div><span class="card-kicker">TRACE D’AUDIT</span><h2>Décisions précédentes</h2></div>
-            <span class="audit-lock">▣ Audit immuable</span>
+            <div><span class="card-kicker">{{ 'TRACE D’AUDIT' | translate }}</span><h2>{{ 'Décisions précédentes' | translate }}</h2></div>
+            <span class="audit-lock">{{ '▣ Audit immuable' | translate }}</span>
           </div>
-          <div class="empty-inline" *ngIf="priorDecisions.length === 0">Aucune décision antérieure enregistrée.</div>
+          <div class="empty-inline" *ngIf="priorDecisions.length === 0">{{ 'Aucune décision antérieure enregistrée.' | translate }}</div>
           <div class="decision-timeline">
             <article class="decision-item" *ngFor="let step of priorDecisions">
               <span class="timeline-dot" [class.dot-rejected]="step.status === 'REJETEE'"></span>
               <div class="decision-content">
                 <div class="decision-title">{{ stepLabel(step) }} <span class="decision-badge" [class.badge-rejected]="step.status === 'REJETEE'">{{ statusLabel(step.status) }}</span></div>
-                <div class="decision-meta">{{ step.organizationName || step.organizationCode || 'Organisme' }} · {{ step.decidedAt | date:'dd/MM/yyyy à HH:mm' }} · {{ step.decidedBy || 'Agent' }}</div>
+                <div class="decision-meta">{{ (step.organizationName || step.organizationCode || 'Organisme') | translate }} · {{ step.decidedAt | date:'dd/MM/yyyy HH:mm' }} · {{ step.decidedBy || ('Agent' | translate) }}</div>
                 <p class="rejection-reason" *ngIf="step.rejectionReason">{{ step.rejectionReason }}</p>
               </div>
             </article>
@@ -104,11 +102,11 @@
 
         <section class="card" *ngIf="fromHistory">
           <div class="card-heading">
-            <div><span class="card-kicker">RG12 · JOURNAL IMMUTABLE</span><h2>Trace d’audit</h2></div>
-            <span class="audit-lock">▣ Lecture seule</span>
+            <div><span class="card-kicker">{{ 'RG12 · JOURNAL IMMUTABLE' | translate }}</span><h2>{{ 'Trace d’audit' | translate }}</h2></div>
+            <span class="audit-lock">{{ '▣ Lecture seule' | translate }}</span>
           </div>
-          <p class="muted">Événements liés aux étapes traitées par votre compte. Cette trace ne peut pas être modifiée.</p>
-          <div class="empty-inline" *ngIf="auditEvents.length === 0">Aucun événement d’audit disponible pour vos décisions sur ce dossier.</div>
+          <p class="muted">{{ 'Événements liés aux étapes traitées par votre compte. Cette trace ne peut pas être modifiée.' | translate }}</p>
+          <div class="empty-inline" *ngIf="auditEvents.length === 0">{{ 'Aucun événement d’audit disponible pour vos décisions sur ce dossier.' | translate }}</div>
           <div class="audit-event-list">
             <article class="audit-event" *ngFor="let event of auditEvents">
               <time>{{ event.occurredAt | date:'dd/MM/yyyy à HH:mm:ss' }}</time>
@@ -124,32 +122,32 @@
       <aside class="side-column">
         <section class="card">
           <div class="card-heading">
-            <div><span class="card-kicker">PIÈCES DU DOSSIER</span><h2>Documents requis</h2></div>
-            <span class="secure-count">◇ {{ relevantDocuments.length }} documents sécurisés</span>
+            <div><span class="card-kicker">{{ 'PIÈCES DU DOSSIER' | translate }}</span><h2>{{ 'Documents requis' | translate }}</h2></div>
+            <span class="secure-count">◇ {{ relevantDocuments.length }} {{ 'documents sécurisés' | translate }}</span>
           </div>
-          <p class="muted">Chaque consultation est journalisée. Les contrôles sont enregistrés pour cette étape.</p>
-          <div class="empty-inline" *ngIf="relevantDocuments.length === 0">Aucun document applicable n’a été déposé.</div>
+          <p class="muted">{{ 'Chaque consultation est journalisée. Les contrôles sont enregistrés pour cette étape.' | translate }}</p>
+          <div class="empty-inline" *ngIf="relevantDocuments.length === 0">{{ 'Aucun document applicable n’a été déposé.' | translate }}</div>
           <article class="document-row" *ngFor="let document of relevantDocuments">
             <div class="file-icon" [class.image-file]="document.mimeType.startsWith('image/')">
               {{ document.mimeType.startsWith('image/') ? 'JPG' : 'PDF' }}
             </div>
             <div class="document-info">
               <strong>{{ document.fileName }}</strong>
-              <span>{{ document.documentTypeLabel }}</span>
+              <span>{{ document.documentTypeLabel | translate }}</span>
               <span class="document-status" [class.doc-valid]="document.reviewStatus === 'CONFORME'"
                 [class.doc-invalid]="document.reviewStatus === 'NON_CONFORME'">
-                {{ document.reviewStatus === 'CONFORME' ? 'Valide' : document.reviewStatus === 'NON_CONFORME' ? 'Non conforme' : 'À vérifier' }}
+                {{ (document.reviewStatus === 'CONFORME' ? 'Valide' : document.reviewStatus === 'NON_CONFORME' ? 'Non conforme' : 'À vérifier') | translate }}
               </span>
               <small class="rejection-reason" *ngIf="document.reviewComment">{{ document.reviewComment }}</small>
             </div>
             <div class="document-actions">
-              <button type="button" class="button button-small" (click)="preview(document)" [disabled]="documentBusyId === document.id">Prévisualiser</button>
-              <button type="button" class="button button-small button-outline" (click)="download(document)" [disabled]="documentBusyId === document.id">Télécharger</button>
+              <button type="button" class="button button-small" (click)="preview(document)" [disabled]="documentBusyId === document.id">{{ 'Prévisualiser' | translate }}</button>
+              <button type="button" class="button button-small button-outline" (click)="download(document)" [disabled]="documentBusyId === document.id">{{ 'Télécharger' | translate }}</button>
               <ng-container *ngIf="isClaimedByCurrentAgent && !isReadOnly">
                 <button type="button" class="button button-small button-success" (click)="reviewDocument(document, 'CONFORME')"
-                  [disabled]="documentBusyId === document.id || document.reviewStatus === 'CONFORME'">Conforme</button>
+                  [disabled]="documentBusyId === document.id || document.reviewStatus === 'CONFORME'">{{ 'Conforme' | translate }}</button>
                 <button type="button" class="button button-small button-danger" (click)="markDocumentNonCompliant(document)"
-                  [disabled]="documentBusyId === document.id">Non conforme</button>
+                  [disabled]="documentBusyId === document.id">{{ 'Non conforme' | translate }}</button>
               </ng-container>
             </div>
           </article>
@@ -157,29 +155,29 @@
 
         <section class="card validation-card" *ngIf="config as reviewConfig">
           <div class="card-heading">
-            <div><span class="card-kicker">RÉSULTAT DE L’ÉTAPE</span><h2>Validation · Agent {{ organizationCode }}</h2></div>
-            <span class="result-badge" [class.result-ready]="resultComplete">{{ resultComplete ? 'Conforme' : 'À compléter' }}</span>
+            <div><span class="card-kicker">{{ 'RÉSULTAT DE L’ÉTAPE' | translate }}</span><h2>{{ 'Validation' | translate }} · {{ 'Agent' | translate }} {{ organizationCode }}</h2></div>
+            <span class="result-badge" [class.result-ready]="resultComplete">{{ (resultComplete ? 'Conforme' : 'À compléter') | translate }}</span>
           </div>
-          <h3>{{ reviewConfig.resultTitle }}</h3>
+          <h3>{{ reviewConfig.resultTitle | translate }}</h3>
           <div class="result-field" *ngFor="let field of visibleResultFields">
             <ng-container *ngIf="field.key !== 'capitalAmountConfirmed' && field.key !== 'companyNameConfirmed' && field.key !== 'partnersIdentityConfirmed' || d.capitalBlockageRequired">
-              <label *ngIf="field.type !== 'checkbox' && field.type !== 'file'" [for]="field.key">{{ field.label }}<span *ngIf="field.required"> *</span></label>
+              <label *ngIf="field.type !== 'checkbox' && field.type !== 'file'" [for]="field.key">{{ field.label | translate }}<span *ngIf="field.required"> *</span></label>
               <input *ngIf="field.type === 'text' || field.type === 'date'" [id]="field.key" [type]="field.type"
                 [(ngModel)]="resultValues[field.key]" [disabled]="!isClaimedByCurrentAgent || isReadOnly">
               <label class="result-check" *ngIf="field.type === 'checkbox'">
                 <input type="checkbox" [checked]="resultValues[field.key] === true"
                   [disabled]="!isClaimedByCurrentAgent || isReadOnly" (change)="onResultCheckboxChange(field.key, $event)">
-                <span>{{ field.label }}</span>
+                <span>{{ field.label | translate }}</span>
               </label>
               <div class="file-upload" *ngIf="field.type === 'file'">
-                <label [for]="field.key">{{ field.label }} *</label>
+                <label [for]="field.key">{{ field.label | translate }} *</label>
                 <input [id]="field.key" type="file" accept=".pdf,.jpg,.jpeg" [disabled]="!isClaimedByCurrentAgent || isReadOnly || busy"
                   (change)="uploadResultFile(field, $event)">
-                <small *ngIf="resultValues[field.key]">Ajouté : {{ resultValues[field.key] }}</small>
+                <small *ngIf="resultValues[field.key]">{{ 'Ajouté :' | translate }} {{ resultValues[field.key] }}</small>
               </div>
             </ng-container>
           </div>
-          <p class="muted" *ngIf="organizationCode === 'CRI' && !d.capitalBlockageRequired">Les vérifications de blocage du capital ne sont pas requises pour ce dossier.</p>
+          <p class="muted" *ngIf="organizationCode === 'CRI' && !d.capitalBlockageRequired">{{ 'Les vérifications de blocage du capital ne sont pas requises pour ce dossier.' | translate }}</p>
         </section>
       </aside>
     </div>
@@ -187,78 +185,78 @@
     <div class="action-error" role="alert" *ngIf="actionError">{{ actionError }}</div>
 
     <footer class="decision-bar" *ngIf="!isClaimedByCurrentAgent && !isReadOnly">
-      <span>▣ Ce dossier doit être pris en charge avant toute décision.</span>
+      <span>{{ '▣ Ce dossier doit être pris en charge avant toute décision.' | translate }}</span>
       <button class="button button-primary" type="button" [disabled]="busy || isClaimedByOtherAgent" (click)="takeInCharge()">
-        {{ busy ? 'Prise en charge…' : isClaimedByOtherAgent ? 'Pris en charge par ' + queueItem?.claimedByAgentName : 'Prendre en charge' }}
+        {{ busy ? ('Prise en charge…' | translate) : isClaimedByOtherAgent ? (('Pris en charge par ' | translate) + queueItem?.claimedByAgentName) : ('Prendre en charge' | translate) }}
       </button>
     </footer>
     <footer class="decision-bar" *ngIf="isClaimedByCurrentAgent && !isReadOnly">
-      <div class="decision-note"><strong>ⓘ Votre décision est définitive et journalisée.</strong><span>Vérifiez toutes les pièces avant de poursuivre.</span></div>
+      <div class="decision-note"><strong>{{ 'ⓘ Votre décision est définitive et journalisée.' | translate }}</strong><span>{{ 'Vérifiez toutes les pièces avant de poursuivre.' | translate }}</span></div>
       <div class="decision-buttons">
-        <button class="button button-danger" type="button" (click)="showRejectModal = true; rejectConfirmStep = 0">⚠ Rejeter l’étape</button>
+        <button class="button button-danger" type="button" (click)="showRejectModal = true; rejectConfirmStep = 0">{{ '⚠ Rejeter l’étape' | translate }}</button>
         <button class="button button-primary" type="button" [disabled]="!canValidate || busy" (click)="openValidate()"
-          [title]="!checklistComplete ? 'Complétez la checklist.' : !documentsComplete ? 'Contrôlez toutes les pièces applicables.' : !resultComplete ? 'Saisissez le résultat attendu.' : ''">✓ Valider l’étape</button>
+          [title]="!checklistComplete ? ('Complétez la checklist.' | translate) : !documentsComplete ? ('Contrôlez toutes les pièces applicables.' | translate) : !resultComplete ? ('Saisissez le résultat attendu.' | translate) : ''">{{ '✓ Valider l’étape' | translate }}</button>
       </div>
-      <span class="validation-hint" *ngIf="!canValidate">Complétez la checklist, contrôlez les documents et saisissez le résultat pour valider.</span>
+      <span class="validation-hint" *ngIf="!canValidate">{{ 'Complétez la checklist, contrôlez les documents et saisissez le résultat pour valider.' | translate }}</span>
     </footer>
     <footer class="decision-bar readonly-bar" *ngIf="isReadOnly">
-      <span>▣ Dossier déjà traité — consultation en lecture seule.</span>
+      <span>{{ '▣ Dossier déjà traité — consultation en lecture seule.' | translate }}</span>
     </footer>
   </ng-container>
 
-  <div class="toast" *ngIf="toastMessage">{{ toastMessage }}</div>
+  <div class="toast" *ngIf="toastMessage">{{ toastMessage | translate }}</div>
 
   <div class="modal-backdrop" *ngIf="showPreviousRejection" (click)="showPreviousRejection = false">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="previous-rejection-title" (click)="$event.stopPropagation()">
       <button class="modal-close" type="button" (click)="showPreviousRejection = false">×</button>
-      <span class="card-kicker">DOSSIER RESOUMIS</span><h2 id="previous-rejection-title">Motif du rejet précédent</h2>
+      <span class="card-kicker">{{ 'DOSSIER RESOUMIS' | translate }}</span><h2 id="previous-rejection-title">{{ 'Motif du rejet précédent' | translate }}</h2>
       <p>{{ previousRejectionReason }}</p>
-      <button class="button button-primary" type="button" (click)="showPreviousRejection = false">Fermer</button>
+      <button class="button button-primary" type="button" (click)="showPreviousRejection = false">{{ 'Fermer' | translate }}</button>
     </section>
   </div>
 
   <div class="modal-backdrop" *ngIf="showCompanyDetails" (click)="showCompanyDetails = false">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="company-details-title" (click)="$event.stopPropagation()">
       <button class="modal-close" type="button" (click)="showCompanyDetails = false">×</button>
-      <span class="card-kicker">FICHE ENTREPRENEUR</span><h2 id="company-details-title">Informations complémentaires</h2>
+      <span class="card-kicker">{{ 'FICHE ENTREPRENEUR' | translate }}</span><h2 id="company-details-title">{{ 'Informations complémentaires' | translate }}</h2>
       <div class="company-grid">
-        <div class="company-field"><span>Entrepreneur</span><strong>{{ dossier?.entrepreneurNom || '—' }}</strong></div>
-        <div class="company-field"><span>CIN</span><strong>{{ maskCin(dossier?.entrepreneurCin) }}</strong></div>
-        <div class="company-field"><span>E-mail</span><strong>{{ dossier?.entrepreneurEmail || '—' }}</strong></div>
-        <div class="company-field"><span>Téléphone</span><strong>{{ dossier?.entrepreneurTelephone || '—' }}</strong></div>
-        <div class="company-field"><span>Adresse du siège</span><strong>{{ dossier?.headOfficeAddress || dossier?.adresseSiege || '—' }}</strong></div>
-        <div class="company-field"><span>Capital social</span><strong>{{ dossier?.capitalMad || dossier?.capitalAmountMad || '—' }} MAD</strong></div>
+        <div class="company-field"><span>{{ 'Entrepreneur' | translate }}</span><strong>{{ dossier?.entrepreneurNom || '—' }}</strong></div>
+        <div class="company-field"><span>{{ 'CIN' | translate }}</span><strong>{{ maskCin(dossier?.entrepreneurCin) }}</strong></div>
+        <div class="company-field"><span>{{ 'E-mail' | translate }}</span><strong>{{ dossier?.entrepreneurEmail || '—' }}</strong></div>
+        <div class="company-field"><span>{{ 'Téléphone' | translate }}</span><strong>{{ dossier?.entrepreneurTelephone || '—' }}</strong></div>
+        <div class="company-field"><span>{{ 'Adresse du siège' | translate }}</span><strong>{{ dossier?.headOfficeAddress || dossier?.adresseSiege || '—' }}</strong></div>
+        <div class="company-field"><span>{{ 'Capital social' | translate }}</span><strong>{{ dossier?.capitalMad || dossier?.capitalAmountMad || '—' }} {{ 'MAD' | translate }}</strong></div>
       </div>
     </section>
   </div>
 
   <div class="modal-backdrop" *ngIf="previewDocument" (click)="closePreview()">
     <section class="modal preview-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-      <div class="modal-heading"><div><span class="card-kicker">DOCUMENT SÉCURISÉ</span><h2>{{ previewDocument.fileName }}</h2></div><button class="modal-close" type="button" (click)="closePreview()">×</button></div>
+      <div class="modal-heading"><div><span class="card-kicker">{{ 'DOCUMENT SÉCURISÉ' | translate }}</span><h2>{{ previewDocument.fileName }}</h2></div><button class="modal-close" type="button" (click)="closePreview()">×</button></div>
       <iframe *ngIf="previewUrl" [src]="previewUrl" title="Prévisualisation du document"></iframe>
     </section>
   </div>
 
   <div class="modal-backdrop" *ngIf="showValidateModal" (click)="showValidateModal = false">
     <section class="modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
-      <span class="card-kicker">CONFIRMATION</span><h2>Valider cette étape ?</h2>
-      <p>Cette décision est définitive et journalisée. Le résultat saisi sera partagé avec l’entrepreneur.</p>
-      <div class="modal-actions"><button class="button button-outline" type="button" (click)="showValidateModal = false">Annuler</button><button class="button button-primary" type="button" [disabled]="busy" (click)="validate()">{{ busy ? 'Validation…' : 'Confirmer la validation' }}</button></div>
+      <span class="card-kicker">{{ 'CONFIRMATION' | translate }}</span><h2>{{ 'Valider cette étape ?' | translate }}</h2>
+      <p>{{ 'Cette décision est définitive et journalisée. Le résultat saisi sera partagé avec l’entrepreneur.' | translate }}</p>
+      <div class="modal-actions"><button class="button button-outline" type="button" (click)="showValidateModal = false">{{ 'Annuler' | translate }}</button><button class="button button-primary" type="button" [disabled]="busy" (click)="validate()">{{ busy ? ('Validation…' | translate) : ('Confirmer la validation' | translate) }}</button></div>
     </section>
   </div>
 
   <div class="modal-backdrop" *ngIf="showRejectModal" (click)="closeReject()">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="reject-title" (click)="$event.stopPropagation()">
-      <span class="card-kicker">DÉCISION RG8</span><h2 id="reject-title">{{ rejectConfirmStep ? 'Confirmer le rejet' : 'Rejeter l’étape' }}</h2>
+      <span class="card-kicker">{{ 'DÉCISION RG8' | translate }}</span><h2 id="reject-title">{{ (rejectConfirmStep ? 'Confirmer le rejet' : 'Rejeter l’étape') | translate }}</h2>
       <ng-container *ngIf="!rejectConfirmStep; else rejectConfirmation">
-        <label for="rejection-reason">Motif obligatoire (10 à 500 caractères)</label>
+        <label for="rejection-reason">{{ 'Motif obligatoire (10 à 500 caractères)' | translate }}</label>
         <textarea id="rejection-reason" [(ngModel)]="rejectionReason" maxlength="500" rows="5"></textarea>
         <small>{{ rejectionReason.length }}/500</small><p class="field-error" *ngIf="rejectionError">{{ rejectionError }}</p>
-        <div class="modal-actions"><button class="button button-outline" type="button" (click)="closeReject()">Annuler</button><button class="button button-danger" type="button" (click)="confirmReject()">Continuer</button></div>
+        <div class="modal-actions"><button class="button button-outline" type="button" (click)="closeReject()">{{ 'Annuler' | translate }}</button><button class="button button-danger" type="button" (click)="confirmReject()">{{ 'Continuer' | translate }}</button></div>
       </ng-container>
       <ng-template #rejectConfirmation>
-        <p>Confirmer le rejet de l’étape avec le motif suivant ?</p><blockquote>{{ rejectionReason }}</blockquote>
-        <div class="modal-actions"><button class="button button-outline" type="button" (click)="rejectConfirmStep = 0">Retour</button><button class="button button-danger" type="button" [disabled]="busy" (click)="confirmReject()">{{ busy ? 'Rejet…' : 'Confirmer le rejet' }}</button></div>
+        <p>{{ 'Confirmer le rejet de l’étape avec le motif suivant ?' | translate }}</p><blockquote>{{ rejectionReason }}</blockquote>
+        <div class="modal-actions"><button class="button button-outline" type="button" (click)="rejectConfirmStep = 0">{{ 'Retour' | translate }}</button><button class="button button-danger" type="button" [disabled]="busy" (click)="confirmReject()">{{ busy ? ('Rejet…' | translate) : ('Confirmer le rejet' | translate) }}</button></div>
       </ng-template>
     </section>
   </div>

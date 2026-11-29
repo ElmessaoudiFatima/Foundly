@@ -11,6 +11,9 @@ import {
   StepTracking
 } from '../../models/agent.models';
 import { AgentDossierReviewComponent } from './agent-dossier-review.component';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LanguageSwitcherComponent } from '../shared/language-switcher.component';
+import { TranslationService } from '../../services/translation.service';
 
 export type AgentTab = 'dashboard' | 'queue' | 'detail' | 'history' | 'profile';
 
@@ -21,13 +24,14 @@ export type AgentTab = 'dashboard' | 'queue' | 'detail' | 'history' | 'profile';
 @Component({
   selector: 'app-agent',
   standalone: true,
-  imports: [CommonModule, FormsModule, DatePipe, DecimalPipe, AgentDossierReviewComponent],
+  imports: [CommonModule, FormsModule, DatePipe, DecimalPipe, AgentDossierReviewComponent, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './agent.component.html',
   styleUrls: ['./agent.component.css']
 })
 export class AgentComponent implements OnInit {
   private readonly agentService = inject(AgentService);
   readonly authService = inject(AuthService);
+  private readonly i18n = inject(TranslationService);
 
   // ─── Navigation ───────────────────────────────────────────
   activeTab = signal<AgentTab>('dashboard');
@@ -67,22 +71,13 @@ export class AgentComponent implements OnInit {
   readonly currentOrganismeLabel = computed(() => this.getOrganismeLabel(this.currentOrganisme()));
 
   readonly currentOrganismeShort = computed(() => {
-    const labels: Record<string, string> = {
-      'OMPIC': 'Agent OMPIC',
-      'CRI': 'Agent CRI',
-      'TRIBUNAL': 'Agent Tribunal',
-      'DGI': 'Agent DGI',
-      'CNSS': 'Agent CNSS',
-      'JOURNAL': 'Agent JAL',
-      'GUICHET': 'Agent Guichet'
-    };
-    return labels[this.currentOrganisme()] || 'Agent';
+    this.i18n.lang();
+    const code = this.currentOrganisme();
+    const key = this.organismeAgentRoleKeys[code] ?? 'Agent';
+    return this.i18n.fr(key);
   });
 
-  readonly agentRoleLabel = computed(() => {
-    const org = this.currentOrganisme();
-    return `Agent ${org}`;
-  });
+  readonly agentRoleLabel = computed(() => this.currentOrganismeShort());
 
   // ─── Données ──────────────────────────────────────────────
   queue = signal<AgentQueueItem[]>([]);
@@ -544,14 +539,78 @@ export class AgentComponent implements OnInit {
   // ─── Helpers ──────────────────────────────────────────────
 
   getOrganismeLabel(code: string | null): string {
-    if (!code) return 'Guichet Unique';
-    return this.organismeLabels[code] || code;
+    this.i18n.lang();
+    if (!code) return this.i18n.fr('Guichet Unique');
+    return this.i18n.fr(this.organismeLabels[code] || code);
   }
 
   getOrganismeShortLabel(code: string | null): string {
-    if (!code) return 'Guichet Unique';
-    return this.organismeShortLabels[code] || code;
+    if (!code) return this.i18n.fr('Guichet Unique');
+    const raw = this.organismeShortLabels[code] || code;
+    return this.i18n.fr(raw);
   }
+
+  portalBreadcrumb(): string {
+    return `${this.i18n.fr('Portail agent ·')} ${this.currentOrganisme()}`;
+  }
+
+  detailBreadcrumb(): string {
+    return this.returnTab() === 'history'
+      ? this.i18n.fr('Dossiers traités · Examen')
+      : this.i18n.fr("File d'attente · Examen");
+  }
+
+  profileRoleLabel(): string {
+    return `${this.i18n.fr('Agent')} ${this.currentOrganisme()}`;
+  }
+
+  stepLabel(label: string | null | undefined): string {
+    return label ? this.i18n.fr(label) : '';
+  }
+
+  regionLabel(region: string | null | undefined): string {
+    return region ? this.i18n.fr(region) : '';
+  }
+
+  legalFormLabel(code: string | null | undefined): string {
+    if (!code) return '';
+    const map: Record<string, string> = {
+      SARL_AU: 'SARL à associé unique',
+      SARL: 'SARL',
+      SA: 'Société anonyme',
+      AUTO_ENTREPRENEUR: 'Auto-entrepreneur',
+    };
+    return this.i18n.fr(map[code] ?? code.replace(/_/g, ' '));
+  }
+
+  queuePriorityLabel(item: AgentQueueItem): string {
+    if (this.isOverdue(item)) return this.i18n.fr('En retard');
+    if (this.isNearDeadline(item)) return this.i18n.fr('Délai proche');
+    if (item.isResubmitted) return this.i18n.fr('À re-vérifier');
+    return this.i18n.fr('À traiter');
+  }
+
+  queueStatusChip(item: AgentQueueItem): string {
+    return item.isResubmitted
+      ? this.i18n.fr('Resoumis après correction')
+      : this.i18n.fr('Nouveau');
+  }
+
+  claimButtonLabel(item: AgentQueueItem): string {
+    if (item.claimedByCurrentAgent) return this.i18n.fr('Continuer');
+    if (item.claimedByAgentName) return `${this.i18n.fr('Pris par ')}${item.claimedByAgentName}`;
+    return this.i18n.fr('Prendre en charge');
+  }
+
+  readonly organismeAgentRoleKeys: Record<string, string> = {
+    OMPIC: 'Agent OMPIC',
+    CRI: 'Agent CRI',
+    TRIBUNAL: 'Agent Tribunal',
+    DGI: 'Agent DGI',
+    CNSS: 'Agent CNSS',
+    JOURNAL: 'Agent JAL',
+    GUICHET: 'Agent Guichet',
+  };
 
   formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes} o`;
@@ -565,12 +624,15 @@ export class AgentComponent implements OnInit {
   }
 
   getWaitLabel(startedAt: string | null): string {
+    this.i18n.lang();
     const hours = this.getWaitHours(startedAt);
-    if (hours < 1) return '< 1 h';
-    if (hours < 24) return `${hours} h`;
+    const h = this.i18n.fr('h');
+    const j = this.i18n.fr('j');
+    if (hours < 1) return `< 1 ${h}`;
+    if (hours < 24) return `${hours} ${h}`;
     const days = Math.floor(hours / 24);
     const rem = hours % 24;
-    return rem > 0 ? `${days} j ${rem} h` : `${days} j`;
+    return rem > 0 ? `${days} ${j} ${rem} ${h}` : `${days} ${j}`;
   }
 
   getIndicativeHours(item: AgentQueueItem | null | undefined): number {
@@ -622,6 +684,7 @@ export class AgentComponent implements OnInit {
   }
 
   getStatusLabel(statut: string): string {
+    this.i18n.lang();
     const map: Record<string, string> = {
       'EN_COURS': 'En cours',
       'SOUMIS': 'Soumis',
@@ -629,7 +692,7 @@ export class AgentComponent implements OnInit {
       'FINALISE': 'Finalisé',
       'BROUILLON': 'Brouillon'
     };
-    return map[statut] || statut;
+    return this.i18n.fr(map[statut] || statut);
   }
 
   getStepStatusClass(statut: string): string {
@@ -643,13 +706,7 @@ export class AgentComponent implements OnInit {
   }
 
   getFormeLabel(forme: string): string {
-    const map: Record<string, string> = {
-      'SARL': 'SARL',
-      'SARL_AU': 'SARL-AU',
-      'SA': 'SA',
-      'AUTO_ENTREPRENEUR': 'Auto-Entrepreneur'
-    };
-    return map[forme] || forme;
+    return this.legalFormLabel(forme);
   }
 
   getDecisionBadgeClass(decision: string): string {
@@ -657,8 +714,9 @@ export class AgentComponent implements OnInit {
   }
 
   getDecisionLabel(item: AgentHistoryItem): string {
-    const action = item.decisionPrise === 'VALIDEE' ? 'validé' : 'rejeté';
-    const label = item.etapeLibelle || 'Étape';
+    this.i18n.lang();
+    const action = item.decisionPrise === 'VALIDEE' ? this.i18n.fr('validé') : this.i18n.fr('rejeté');
+    const label = this.i18n.fr(item.etapeLibelle || 'Étape');
     return `● ${label} ${action}`;
   }
 

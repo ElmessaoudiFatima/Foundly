@@ -2,6 +2,7 @@ import { Component, OnInit, OnDestroy, inject, Input, Output, EventEmitter } fro
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { WorkflowService } from '../../../../services/workflow.service';
+import { TranslatePipe } from '../../../../pipes/translate.pipe';
 import {
   WorkflowVersionDetailDto,
   EtapeWorkflowDto,
@@ -20,7 +21,7 @@ import {
 @Component({
   selector: 'app-workflow-editor',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslatePipe],
   templateUrl: './workflow-editor.component.html',
   styleUrls: ['./workflow-editor.component.css']
 })

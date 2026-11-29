@@ -3,6 +3,8 @@
    Couleurs: sidebar #0F1E3C, accent #2563EB, bg #F8FAFF
    ============================================================= */
 
+.sidebar-lang-pad { padding: 8px 12px 2px; }
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :host {
@@ -907,7 +909,7 @@
 
 .search-icon {
   position: absolute;
-  left: 10px;
+  inset-inline-start: 10px;
   top: 50%;
   transform: translateY(-50%);
   color: #94A3B8;
@@ -916,7 +918,8 @@
 
 .search-input {
   width: 100%;
-  padding: 7px 10px 7px 32px;
+  padding-block: 7px;
+  padding-inline: 32px 10px;
   border: 1px solid #E2E8F0;
   border-radius: 7px;
   font-size: 12.5px;

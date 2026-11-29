@@ -3,7 +3,7 @@
   @if (toastMessage) {
     <div class="admin-toast">
       <span class="toast-dot"></span>
-      <span>{{ toastMessage }}</span>
+      <span>{{ toastMessage | translate }}</span>
     </div>
   }
 
@@ -18,7 +18,7 @@
         </svg>
         <span class="brand-title">Foundly</span>
       </a>
-      <span class="badge-admin">ADMIN</span>
+      <span class="badge-admin">{{ 'admin.badge' | translate }}</span>
     </div>
 
     <!-- Navigation Items -->
@@ -35,7 +35,7 @@
           <rect x="14" y="14" width="7" height="7" rx="1.5"/>
           <rect x="3" y="14" width="7" height="7" rx="1.5"/>
         </svg>
-        <span>Tableau de bord</span>
+        <span>{{ 'admin.tab.dashboard' | translate }}</span>
       </button>
 
       <!-- 2. Tous les dossiers -->
@@ -47,7 +47,7 @@
         <svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
         </svg>
-        <span>Tous les dossiers</span>
+        <span>{{ 'admin.tab.dossiers' | translate }}</span>
       </button>
 
       <!-- 3. Comptes agents -->
@@ -62,7 +62,7 @@
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
           <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
         </svg>
-        <span>Comptes agents</span>
+        <span>{{ 'admin.tab.agentsAccounts' | translate }}</span>
       </button>
 
       <!-- 4. Organismes -->
@@ -81,7 +81,7 @@
           <path d="M14 16h1"/>
           <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/>
         </svg>
-        <span>Organismes</span>
+        <span>{{ 'admin.tab.organismsShort' | translate }}</span>
       </button>
 
       <!-- 5. Workflows -->
@@ -97,7 +97,7 @@
           <path d="M6 9v6"/>
           <path d="M9 6h5a4 4 0 0 1 4 4v5"/>
         </svg>
-        <span>Workflows</span>
+        <span>{{ 'admin.tab.workflows' | translate }}</span>
       </button>
 
       <!-- 6. Mon profil -->
@@ -110,19 +110,20 @@
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
           <circle cx="12" cy="7" r="4"/>
         </svg>
-        <span>Mon profil</span>
+        <span>{{ 'admin.tab.profile' | translate }}</span>
       </button>
     </nav>
 
     <!-- Bottom Actions -->
     <div class="sidebar-bottom">
+      <app-language-switcher class="admin-lang-switch" />
       <button type="button" class="logout-btn" (click)="logout()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
           <polyline points="16 17 21 12 16 7"/>
           <line x1="21" y1="12" x2="9" y2="12"/>
         </svg>
-        <span>Déconnexion</span>
+        <span>{{ 'common.logout' | translate }}</span>
       </button>
     </div>
   </aside>
@@ -132,17 +133,8 @@
     <!-- Top Bar -->
     <header class="admin-topbar">
       <div class="topbar-left">
-        <span class="topbar-breadcrumb">Administration centrale</span>
-        <h2 class="topbar-section-title">
-          @if (activeTab === 'dashboard') { Tableau de bord }
-          @else if (activeTab === 'dossiers') { Tous les dossiers }
-          @else if (activeTab === 'agents') { Comptes agents }
-          @else if (activeTab === 'organismes') { Organismes partenaires }
-          @else if (activeTab === 'workflows') {
-            @if (workflowEditorVersionId === null) { Gestion des workflows } @else { Éditeur de workflow }
-          }
-          @else { Profil administrateur }
-        </h2>
+        <span class="topbar-breadcrumb">{{ 'admin.nav.central' | translate }}</span>
+        <h2 class="topbar-section-title">{{ topbarSectionKey | translate }}</h2>
       </div>
 
       <div class="topbar-right">
@@ -157,7 +149,7 @@
             <div class="admin-avatar">{{ userInitials }}</div>
             <div class="admin-user-meta">
               <span class="admin-name">{{ user()?.firstName }} {{ user()?.lastName }}</span>
-              <span class="admin-role">Administrateur Foundly</span>
+              <span class="admin-role">{{ 'admin.role.title' | translate }}</span>
             </div>
             <svg class="chevron-down" [class.rotated]="isProfileMenuOpen" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="6 9 12 15 18 9"/>
@@ -171,7 +163,7 @@
                 <div class="dropdown-info">
                   <span class="dropdown-name">{{ user()?.firstName }} {{ user()?.lastName }}</span>
                   <span class="dropdown-email">{{ user()?.email }}</span>
-                  <span class="dropdown-badge">Administrateur Foundly</span>
+                  <span class="dropdown-badge">{{ 'admin.role.title' | translate }}</span>
                 </div>
               </div>
 
@@ -182,7 +174,7 @@
                   <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                   <circle cx="12" cy="7" r="4"/>
                 </svg>
-                <span>Mon profil</span>
+                <span>{{ 'admin.tab.profile' | translate }}</span>
               </button>
 
               <div class="dropdown-divider"></div>
@@ -193,7 +185,7 @@
                   <polyline points="16 17 21 12 16 7"/>
                   <line x1="21" y1="12" x2="9" y2="12"/>
                 </svg>
-                <span>Déconnexion</span>
+                <span>{{ 'common.logout' | translate }}</span>
               </button>
             </div>
           }
@@ -212,9 +204,9 @@
           <!-- Page Header with Subtitle & Filters -->
           <div class="page-header-row">
             <div>
-              <div class="national-tag">VUE NATIONALE &bull; {{ nationalViewDate | uppercase }}</div>
-              <h1 class="page-main-title">Pilotage de la plateforme</h1>
-              <p class="page-main-subtitle">Suivez les volumes, la performance et les points de vigilance.</p>
+              <div class="national-tag">{{ 'admin.nationalView' | translate }} &bull; {{ nationalViewDate }}</div>
+              <h1 class="page-main-title">{{ 'admin.dashboard.title' | translate }}</h1>
+              <p class="page-main-subtitle">{{ 'admin.dashboard.subtitle' | translate }}</p>
             </div>
 
             <div class="header-filters-row">
@@ -226,9 +218,9 @@
                   <line x1="3" y1="10" x2="21" y2="10"/>
                 </svg>
                 <select [(ngModel)]="selectedPeriod" (ngModelChange)="onDashboardFilterChange()" class="select-pill">
-                  <option value="6 derniers mois">6 derniers mois</option>
-                  <option value="3 derniers mois">3 derniers mois</option>
-                  <option [value]="'Année ' + currentYear">Année {{ currentYear }}</option>
+                  <option value="6 derniers mois">{{ 'admin.filter.last6' | translate }}</option>
+                  <option value="3 derniers mois">{{ 'admin.filter.last3' | translate }}</option>
+                  <option [value]="'Année ' + currentYear">{{ 'admin.filter.year' | translate:{ year: currentYear } }}</option>
                 </select>
               </div>
 
@@ -237,19 +229,19 @@
                   <path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 8h1M9 12h1M9 16h1M14 8h1M14 12h1M14 16h1"/>
                 </svg>
                 <select [(ngModel)]="selectedRegionDashboard" (ngModelChange)="onDashboardFilterChange()" class="select-pill">
-                  <option value="Toutes les régions">Toutes les régions</option>
-                  <option value="Casablanca-Settat">Casablanca-Settat</option>
-                  <option value="Rabat-Salé-Kénitra">Rabat-Salé-Kénitra</option>
-                  <option value="Tanger-Tétouan-Al Hoceïma">Tanger-Tétouan-Al Hoceïma</option>
-                  <option value="Marrakech-Safi">Marrakech-Safi</option>
-                  <option value="Fès-Meknès">Fès-Meknès</option>
+                  <option value="Toutes les régions">{{ 'admin.filter.allRegions' | translate }}</option>
+                  <option value="Casablanca-Settat">{{ 'Casablanca-Settat' | translate }}</option>
+                  <option value="Rabat-Salé-Kénitra">{{ 'Rabat-Salé-Kénitra' | translate }}</option>
+                  <option value="Tanger-Tétouan-Al Hoceïma">{{ 'Tanger-Tétouan-Al Hoceïma' | translate }}</option>
+                  <option value="Marrakech-Safi">{{ 'Marrakech-Safi' | translate }}</option>
+                  <option value="Fès-Meknès">{{ 'Fès-Meknès' | translate }}</option>
                 </select>
               </div>
             </div>
           </div>
 
           @if (isLoadingDashboard) {
-            <div class="dashboard-loading">Chargement des indicateurs depuis la base de données...</div>
+            <div class="dashboard-loading">{{ 'admin.loading' | translate }}</div>
           }
 
           <!-- 5 KPI Cards Row -->
@@ -262,9 +254,9 @@
                 </svg>
               </div>
               <div class="kpi-content">
-                <span class="kpi-label">Total dossiers</span>
+                <span class="kpi-label">{{ 'admin.kpi.total' | translate }}</span>
                 <div class="kpi-value">{{ dashboard.totalDossiers | number }}</div>
-                <div class="kpi-sub kpi-success">{{ dashboard.totalDossiersChange }}</div>
+                <div class="kpi-sub kpi-success">{{ i18n.adminDynamic(dashboard.totalDossiersChange) }}</div>
               </div>
             </div>
 
@@ -277,9 +269,9 @@
                 </svg>
               </div>
               <div class="kpi-content">
-                <span class="kpi-label">Dossiers en cours</span>
+                <span class="kpi-label">{{ 'admin.kpi.inProgress' | translate }}</span>
                 <div class="kpi-value">{{ dashboard.dossiersEnCours | number }}</div>
-                <div class="kpi-sub">{{ dashboard.dossiersEnCoursPct }}</div>
+                <div class="kpi-sub">{{ i18n.adminDynamic(dashboard.dossiersEnCoursPct) }}</div>
               </div>
             </div>
 
@@ -291,9 +283,9 @@
                 </svg>
               </div>
               <div class="kpi-content">
-                <span class="kpi-label">Dossiers finalisés</span>
+                <span class="kpi-label">{{ 'admin.kpi.done' | translate }}</span>
                 <div class="kpi-value">{{ dashboard.dossiersFinalises | number }}</div>
-                <div class="kpi-sub">{{ dashboard.dossiersFinalisesChange }}</div>
+                <div class="kpi-sub">{{ i18n.adminDynamic(dashboard.dossiersFinalisesChange) }}</div>
               </div>
             </div>
 
@@ -307,9 +299,9 @@
                 </svg>
               </div>
               <div class="kpi-content">
-                <span class="kpi-label">Taux de rejet</span>
+                <span class="kpi-label">{{ 'admin.kpi.rejection' | translate }}</span>
                 <div class="kpi-value">{{ dashboard.tauxRejet | number:'1.1-1' }} %</div>
-                <div class="kpi-sub">{{ dashboard.tauxRejetChange }}</div>
+                <div class="kpi-sub">{{ i18n.adminDynamic(dashboard.tauxRejetChange) }}</div>
               </div>
             </div>
 
@@ -322,9 +314,9 @@
                 </svg>
               </div>
               <div class="kpi-content">
-                <span class="kpi-label">Durée moyenne</span>
-                <div class="kpi-value">{{ dashboard.dureeMoyenneJours | number:'1.1-1' }} j</div>
-                <div class="kpi-sub">{{ dashboard.dureeMoyenneChange }}</div>
+                <span class="kpi-label">{{ 'admin.kpi.avgDuration' | translate }}</span>
+                <div class="kpi-value">{{ dashboard.dureeMoyenneJours | number:'1.1-1' }} {{ 'admin.kpi.daysShort' | translate }}</div>
+                <div class="kpi-sub">{{ i18n.adminDynamic(dashboard.dureeMoyenneChange) }}</div>
               </div>
             </div>
           </div>
@@ -335,10 +327,10 @@
             <div class="chart-card">
               <div class="chart-header">
                 <div>
-                  <h3 class="chart-title">Volume mensuel de dossiers</h3>
-                  <span class="chart-subtitle">Dossiers créés et finalisés</span>
+                  <h3 class="chart-title">{{ 'admin.chart.monthly' | translate }}</h3>
+                  <span class="chart-subtitle">{{ 'Dossiers créés et finalisés' | translate }}</span>
                 </div>
-                <span class="badge-trend-green">&bull; {{ dashboard.monthlyTrendPct }}</span>
+                <span class="badge-trend-green">&bull; {{ i18n.adminDynamic(dashboard.monthlyTrendPct) }}</span>
               </div>
 
               <!-- SVG Line Curve Chart -->
@@ -384,7 +376,7 @@
                 <!-- Month labels -->
                 <div class="chart-x-labels">
                   @for (item of dashboard.monthlyVolume; track item.month) {
-                    <span class="x-label">{{ item.month }}</span>
+                    <span class="x-label">{{ i18n.adminDynamic(item.month) }}</span>
                   }
                 </div>
               </div>
@@ -394,9 +386,9 @@
             <div class="chart-card">
               <div class="chart-header">
                 <div>
-                  <h3 class="chart-title">Répartition par forme juridique</h3>
+                  <h3 class="chart-title">{{ 'Répartition par forme juridique' | translate }}</h3>
                 </div>
-                <span class="chart-count-muted">{{ dashboard.totalDossiers | number }} dossiers</span>
+                <span class="chart-count-muted">{{ 'admin.chart.dossiersCount' | translate:{ count: (dashboard.totalDossiers | number) || '0' } }}</span>
               </div>
 
               <div class="donut-content-row">
@@ -449,8 +441,8 @@
           <!-- Page Header -->
           <div class="page-header-row">
             <div>
-              <h1 class="page-main-title">Tous les dossiers</h1>
-              <p class="page-main-subtitle">Vue globale des démarches, toutes régions et tous organismes.</p>
+              <h1 class="page-main-title">{{ 'admin.tab.dossiers' | translate }}</h1>
+              <p class="page-main-subtitle">{{ 'Vue globale des démarches, toutes régions et tous organismes.' | translate }}</p>
             </div>
 
             <button type="button" class="btn btn-outline" (click)="exportDossiers()" [disabled]="isExporting">
@@ -481,41 +473,41 @@
 
             <!-- Statuts -->
             <select [(ngModel)]="filterStatus" (ngModelChange)="onDossierFilterChange()" class="filter-select">
-              <option value="Tous les statuts">Tous les statuts</option>
-              <option value="En cours">En cours</option>
-              <option value="À corriger">À corriger</option>
-              <option value="Finalisé">Finalisé</option>
-              <option value="Soumis">Soumis</option>
-              <option value="Brouillon">Brouillon</option>
+              <option value="Tous les statuts">{{ 'Tous les statuts' | translate }}</option>
+              <option value="En cours">{{ 'En cours' | translate }}</option>
+              <option value="À corriger">{{ 'À corriger' | translate }}</option>
+              <option value="Finalisé">{{ 'Finalisé' | translate }}</option>
+              <option value="Soumis">{{ 'Soumis' | translate }}</option>
+              <option value="Brouillon">{{ 'Brouillon' | translate }}</option>
             </select>
 
             <!-- Formes -->
             <select [(ngModel)]="filterForme" (ngModelChange)="onDossierFilterChange()" class="filter-select">
-              <option value="Toutes les formes">Toutes les formes</option>
+              <option value="Toutes les formes">{{ 'Toutes les formes' | translate }}</option>
               <option value="SARL">SARL</option>
-              <option value="SARL-AU">SARL-AU</option>
-              <option value="Auto-entrepreneur">Auto-entrepreneur</option>
+              <option value="SARL-AU">{{ 'SARL-AU' | translate }}</option>
+              <option value="Auto-entrepreneur">{{ 'Auto-entrepreneur' | translate }}</option>
               <option value="SA">SA</option>
             </select>
 
             <!-- Régions -->
             <select [(ngModel)]="filterRegion" (ngModelChange)="onDossierFilterChange()" class="filter-select">
-              <option value="Toutes les régions">Toutes les régions</option>
-              <option value="Casablanca-Settat">Casablanca-Settat</option>
-              <option value="Rabat-Salé-Kénitra">Rabat-Salé-Kénitra</option>
-              <option value="Tanger-Tétouan-Al Hoceïma">Tanger-Tétouan-Al Hoceïma</option>
-              <option value="Marrakech-Safi">Marrakech-Safi</option>
-              <option value="Fès-Meknès">Fès-Meknès</option>
+              <option value="Toutes les régions">{{ 'admin.filter.allRegions' | translate }}</option>
+              <option value="Casablanca-Settat">{{ 'Casablanca-Settat' | translate }}</option>
+              <option value="Rabat-Salé-Kénitra">{{ 'Rabat-Salé-Kénitra' | translate }}</option>
+              <option value="Tanger-Tétouan-Al Hoceïma">{{ 'Tanger-Tétouan-Al Hoceïma' | translate }}</option>
+              <option value="Marrakech-Safi">{{ 'Marrakech-Safi' | translate }}</option>
+              <option value="Fès-Meknès">{{ 'Fès-Meknès' | translate }}</option>
             </select>
 
             <!-- Étapes -->
             <select [(ngModel)]="filterEtape" (ngModelChange)="onDossierFilterChange()" class="filter-select">
-              <option value="Toutes les étapes">Toutes les étapes</option>
-              <option value="Contrôle CRI">Contrôle CRI</option>
-              <option value="Registre de commerce">Registre de commerce</option>
-              <option value="Publication légale">Publication légale</option>
-              <option value="Immatriculation">Immatriculation</option>
-              <option value="Certificat négatif">Certificat négatif</option>
+              <option value="Toutes les étapes">{{ 'Toutes les étapes' | translate }}</option>
+              <option value="Contrôle CRI">{{ 'Contrôle CRI' | translate }}</option>
+              <option value="Registre de commerce">{{ 'Registre de commerce' | translate }}</option>
+              <option value="Publication légale">{{ 'Publication légale' | translate }}</option>
+              <option value="Immatriculation">{{ 'Immatriculation' | translate }}</option>
+              <option value="Certificat négatif">{{ 'Certificat négatif' | translate }}</option>
             </select>
 
             <button type="button" class="btn-filter-icon" (click)="resetDossierFilters()" title="Réinitialiser filtres">
@@ -530,7 +522,7 @@
                 <line x1="9" y1="8" x2="15" y2="8"/>
                 <line x1="17" y1="16" x2="23" y2="16"/>
               </svg>
-              <span>Filtres</span>
+              <span>{{ 'Filtres' | translate }}</span>
             </button>
           </div>
 
@@ -540,25 +532,25 @@
               <table class="admin-table">
                 <thead>
                   <tr>
-                    <th>RÉFÉRENCE</th>
-                    <th>ENTREPRENEUR / ENTREPRISE</th>
-                    <th>FORME</th>
-                    <th>RÉGION</th>
-                    <th>ÉTAPE ACTUELLE</th>
-                    <th class="col-status">STATUT</th>
-                    <th>CRÉATION</th>
-                    <th>MISE À JOUR</th>
-                    <th class="text-center">ACTIONS</th>
+                    <th>{{ 'RÉFÉRENCE' | translate }}</th>
+                    <th>{{ 'ENTREPRENEUR / ENTREPRISE' | translate }}</th>
+                    <th>{{ 'FORME' | translate }}</th>
+                    <th>{{ 'RÉGION' | translate }}</th>
+                    <th>{{ 'ÉTAPE ACTUELLE' | translate }}</th>
+                    <th class="col-status">{{ 'STATUT' | translate }}</th>
+                    <th>{{ 'CRÉATION' | translate }}</th>
+                    <th>{{ 'MISE À JOUR' | translate }}</th>
+                    <th class="text-center">{{ 'ACTIONS' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (isLoadingDossiers) {
                     <tr>
-                      <td colspan="9" class="table-loading">Chargement des dossiers depuis la base de données...</td>
+                      <td colspan="9" class="table-loading">{{ 'Chargement des dossiers depuis la base de données...' | translate }}</td>
                     </tr>
                   } @else if (dossiers.length === 0) {
                     <tr>
-                      <td colspan="9" class="table-empty">Aucun dossier trouvé pour ces filtres.</td>
+                      <td colspan="9" class="table-empty">{{ 'Aucun dossier trouvé pour ces filtres.' | translate }}</td>
                     </tr>
                   } @else {
                     @for (d of dossiers; track d.id) {
@@ -633,9 +625,7 @@
                   type="button"
                   class="btn-page"
                   [disabled]="dossiersPage === 0"
-                  (click)="changeDossierPage(-1)">
-                  Précédent
-                </button>
+                  (click)="changeDossierPage(-1)">{{ 'Précédent' | translate }}</button>
                 <button type="button" class="btn-page active">{{ dossiersPage + 1 }}</button>
                 <button
                   type="button"
@@ -658,12 +648,12 @@
           <!-- Page Header -->
           <div class="page-header-row">
             <div>
-              <h1 class="page-main-title">Comptes agents</h1>
-              <p class="page-main-subtitle">Gérez les accès des agents rattachés aux organismes partenaires.</p>
+              <h1 class="page-main-title">{{ 'admin.tab.agentsAccounts' | translate }}</h1>
+              <p class="page-main-subtitle">{{ 'Gérez les accès des agents rattachés aux organismes partenaires.' | translate }}</p>
             </div>
 
             <button type="button" class="btn btn-primary" (click)="openCreateAgentModal()">
-              <span>Créer un agent +</span>
+              <span>{{ 'Créer un agent +' | translate }}</span>
             </button>
           </div>
 
@@ -679,13 +669,13 @@
                 type="text"
                 [(ngModel)]="searchAgent"
                 (ngModelChange)="onAgentSearchChange()"
-                placeholder="Nom ou adresse e-mail..."
+                [attr.placeholder]="'admin.agents.searchPh' | translate"
                 class="search-input"/>
             </div>
 
             <!-- Organismes -->
             <select [(ngModel)]="filterOrganization" (ngModelChange)="onAgentFilterChange()" class="filter-select">
-              <option value="Tous les organismes">Tous les organismes</option>
+              <option value="Tous les organismes">{{ 'Tous les organismes' | translate }}</option>
               @for (org of organismes; track org.code) {
                 <option [value]="org.code">{{ org.name }}</option>
               }
@@ -693,9 +683,9 @@
 
             <!-- Statuts -->
             <select [(ngModel)]="filterAgentStatus" (ngModelChange)="onAgentFilterChange()" class="filter-select">
-              <option value="Tous les statuts">Tous les statuts</option>
-              <option value="Actif">Actif</option>
-              <option value="Désactivé">Désactivé</option>
+              <option value="Tous les statuts">{{ 'Tous les statuts' | translate }}</option>
+              <option value="Actif">{{ 'Actif' | translate }}</option>
+              <option value="Désactivé">{{ 'Désactivé' | translate }}</option>
             </select>
           </div>
 
@@ -705,22 +695,22 @@
               <table class="admin-table">
                 <thead>
                   <tr>
-                    <th>AGENT</th>
-                    <th>ADRESSE E-MAIL</th>
-                    <th>ORGANISME</th>
-                    <th class="col-status">STATUT</th>
-                    <th>DERNIÈRE ACTIVITÉ</th>
-                    <th class="text-right">ACTIONS</th>
+                    <th>{{ 'AGENT' | translate }}</th>
+                    <th>{{ 'ADRESSE E-MAIL' | translate }}</th>
+                    <th>{{ 'ORGANISME' | translate }}</th>
+                    <th class="col-status">{{ 'STATUT' | translate }}</th>
+                    <th>{{ 'DERNIÈRE ACTIVITÉ' | translate }}</th>
+                    <th class="text-right">{{ 'ACTIONS' | translate }}</th>
                   </tr>
                 </thead>
                 <tbody>
                   @if (isLoadingAgents) {
                     <tr>
-                      <td colspan="6" class="table-loading">Chargement des comptes agents...</td>
+                      <td colspan="6" class="table-loading">{{ 'Chargement des comptes agents...' | translate }}</td>
                     </tr>
                   } @else if (agents.length === 0) {
                     <tr>
-                      <td colspan="6" class="table-empty">Aucun agent trouvé.</td>
+                      <td colspan="6" class="table-empty">{{ 'Aucun agent trouvé.' | translate }}</td>
                     </tr>
                   } @else {
                     @for (agent of agents; track agent.id) {
@@ -742,9 +732,9 @@
                         <!-- Statut -->
                         <td class="col-status">
                           @if (agent.active) {
-                            <span class="status-badge status-finalise">&bull; Actif</span>
+                            <span class="status-badge status-finalise">&bull; {{ 'admin.status.active' | translate }}</span>
                           } @else {
-                            <span class="status-badge status-brouillon">&bull; Désactivé</span>
+                            <span class="status-badge status-brouillon">&bull; {{ 'admin.status.inactive' | translate }}</span>
                           }
                         </td>
 
@@ -764,7 +754,7 @@
                                   <circle cx="12" cy="12" r="10"/>
                                   <line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>
                                 </svg>
-                                <span>Désactiver</span>
+                                <span>{{ 'Désactiver' | translate }}</span>
                               </button>
                             } @else {
                               <button
@@ -776,7 +766,7 @@
                                   <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
                                   <polyline points="22 4 12 14.01 9 11.01"/>
                                 </svg>
-                                <span>Activer</span>
+                                <span>{{ 'Activer' | translate }}</span>
                               </button>
                             }
                           </div>
@@ -797,14 +787,12 @@
       @if (activeTab === 'organismes') {
         <div class="page-header-row">
           <div>
-            <p class="national-tag">Administration centrale</p>
-            <h1 class="page-main-title">Organismes partenaires</h1>
-            <p class="page-main-subtitle">Vue d'ensemble des organismes, agents et étapes pris en charge.</p>
+            <p class="national-tag">{{ 'admin.nav.central' | translate }}</p>
+            <h1 class="page-main-title">{{ 'admin.top.organisms' | translate }}</h1>
+            <p class="page-main-subtitle">{{ 'Vue d\'ensemble des organismes, agents et étapes pris en charge.' | translate }}</p>
           </div>
           <button class="btn btn-primary org-new-btn" id="btn-new-organisme" (click)="openCreateOrganismeModal()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Nouvel organisme
-          </button>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>{{ 'Nouvel organisme' | translate }}</button>
         </div>
 
         <!-- Loading state -->
@@ -818,8 +806,8 @@
         @if (!isLoadingOrganismes && organismes.length === 0) {
           <div class="org-empty-state">
             <div class="org-empty-icon">🏛️</div>
-            <h3>Aucun organisme configuré</h3>
-            <p>Cliquez sur <strong>Nouvel organisme</strong> pour en ajouter un.</p>
+            <h3>{{ 'Aucun organisme configuré' | translate }}</h3>
+            <p>{{ 'Cliquez sur' | translate }}<strong>{{ 'Nouvel organisme' | translate }}</strong>{{ 'pour en ajouter un.' | translate }}</p>
           </div>
         }
 
@@ -832,8 +820,7 @@
                 <div class="org-card-header">
                   <div class="org-badge-code">{{ getOrganismeInitials(org) }}</div>
                   <span class="org-status-badge org-status-active">
-                    <span class="org-status-dot"></span>Actif
-                  </span>
+                    <span class="org-status-dot"></span>{{ 'Actif' | translate }}</span>
                 </div>
 
                 <!-- Nom complet -->
@@ -842,19 +829,15 @@
                 <!-- Stats -->
                 <div class="org-card-stats">
                   <div class="org-stat-row">
-                    <span class="org-stat-label">Agents actifs</span>
+                    <span class="org-stat-label">{{ 'Agents actifs' | translate }}</span>
                     <span class="org-stat-value">{{ org.activeAgentCount }}</span>
                   </div>
                 </div>
 
                 <!-- Actions -->
                 <div class="org-card-actions">
-                  <button class="org-link-btn" (click)="viewOrgAgents(org.code)">
-                    Voir les agents
-                  </button>
-                  <button class="org-configure-btn" [id]="'btn-configure-' + org.code" (click)="openConfigureOrganisme(org)">
-                    Configurer
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                  <button class="org-link-btn" (click)="viewOrgAgents(org.code)">{{ 'Voir les agents' | translate }}</button>
+                  <button class="org-configure-btn" [id]="'btn-configure-' + org.code" (click)="openConfigureOrganisme(org)">{{ 'Configurer' | translate }}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                   </button>
                 </div>
               </div>
@@ -881,8 +864,8 @@
           <!-- Page Header -->
           <div class="page-header-row">
             <div>
-              <h1 class="page-main-title">Mon profil</h1>
-              <p class="page-main-subtitle">Consultez et gérez vos informations personnelles et de sécurité.</p>
+              <h1 class="page-main-title">{{ 'admin.tab.profile' | translate }}</h1>
+              <p class="page-main-subtitle">{{ 'Consultez et gérez vos informations personnelles et de sécurité.' | translate }}</p>
             </div>
           </div>
 
@@ -893,13 +876,13 @@
             <div class="profile-identity-card">
               <div class="profile-avatar-large">{{ userInitials }}</div>
               <div class="profile-identity-name">{{ user()?.firstName }} {{ user()?.lastName }}</div>
-              <div class="profile-identity-role">Administrateur Foundly</div>
+              <div class="profile-identity-role">{{ 'admin.role.title' | translate }}</div>
               <div class="profile-identity-badge">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                   <path d="M9 12l2 2 4-4"/>
                 </svg>
-                <span>Supervision nationale</span>
+                <span>{{ 'Supervision nationale' | translate }}</span>
               </div>
               <div class="profile-identity-divider"></div>
               <div class="profile-identity-meta">
@@ -924,7 +907,7 @@
                     <line x1="8" y1="2" x2="8" y2="6"/>
                     <line x1="3" y1="10" x2="21" y2="10"/>
                   </svg>
-                  <span>Actif depuis {{ profileJoinDate }}</span>
+                  <span>{{ 'admin.profile.activeSince' | translate:{ date: profileJoinDate } }}</span>
                 </div>
               </div>
             </div>
@@ -942,32 +925,32 @@
                     </svg>
                   </div>
                   <div>
-                    <h3 class="profile-section-title">Informations personnelles</h3>
-                    <p class="profile-section-sub">Vos données d'identité enregistrées sur la plateforme.</p>
+                    <h3 class="profile-section-title">{{ 'Informations personnelles' | translate }}</h3>
+                    <p class="profile-section-sub">{{ 'Vos données d\'identité enregistrées sur la plateforme.' | translate }}</p>
                   </div>
                 </div>
                 <div class="profile-info-grid">
                   <div class="profile-info-item">
-                    <span class="profile-info-label">Prénom</span>
+                    <span class="profile-info-label">{{ 'Prénom' | translate }}</span>
                     <span class="profile-info-value">{{ user()?.firstName || '—' }}</span>
                   </div>
                   <div class="profile-info-item">
-                    <span class="profile-info-label">Nom de famille</span>
+                    <span class="profile-info-label">{{ 'Nom de famille' | translate }}</span>
                     <span class="profile-info-value">{{ user()?.lastName || '—' }}</span>
                   </div>
                   <div class="profile-info-item profile-info-full">
-                    <span class="profile-info-label">Adresse e-mail</span>
+                    <span class="profile-info-label">{{ 'Adresse e-mail' | translate }}</span>
                     <span class="profile-info-value font-mono">{{ user()?.email || 'admin&#64;foundly.ma' }}</span>
                   </div>
                   <div class="profile-info-item">
-                    <span class="profile-info-label">Rôle</span>
+                    <span class="profile-info-label">{{ 'Rôle' | translate }}</span>
                     <span class="profile-info-value">
-                      <span class="profile-role-tag">ADMINISTRATEUR</span>
+                      <span class="profile-role-tag">{{ 'ADMINISTRATEUR' | translate }}</span>
                     </span>
                   </div>
                   <div class="profile-info-item">
-                    <span class="profile-info-label">Niveau d'accès</span>
-                    <span class="profile-info-value">Supervision nationale</span>
+                    <span class="profile-info-label">{{ 'Niveau d\'accès' | translate }}</span>
+                    <span class="profile-info-value">{{ 'Supervision nationale' | translate }}</span>
                   </div>
                 </div>
               </div>
@@ -993,7 +976,7 @@
         <div class="org-agents-modal-title">
           <div class="org-agents-modal-badge">{{ selectedOrgCode }}</div>
           <div>
-            <h2 class="org-agents-modal-h2">Agents rattachés</h2>
+            <h2 class="org-agents-modal-h2">{{ 'Agents rattachés' | translate }}</h2>
             <p class="org-agents-modal-org">{{ getSelectedOrg()?.name }}</p>
           </div>
         </div>
@@ -1018,13 +1001,13 @@
             <svg class="spin-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
             </svg>
-            <p>Chargement des agents...</p>
+            <p>{{ 'Chargement des agents...' | translate }}</p>
           </div>
         } @else if (orgAgents.length === 0) {
           <div class="org-agents-modal-empty">
             <div class="org-agents-modal-empty-icon">👥</div>
-            <h3>Aucun agent rattaché</h3>
-            <p>Cet organisme ne compte aucun agent enregistré pour le moment.</p>
+            <h3>{{ 'Aucun agent rattaché' | translate }}</h3>
+            <p>{{ 'Cet organisme ne compte aucun agent enregistré pour le moment.' | translate }}</p>
           </div>
         } @else {
           <div class="org-agents-modal-list">
@@ -1040,7 +1023,7 @@
                         [class.org-agent-status--active]="agent.active"
                         [class.org-agent-status--inactive]="!agent.active">
                     <span class="org-agent-status-dot"></span>
-                    {{ agent.active ? 'Actif' : 'Désactivé' }}
+                    {{ (agent.active ? 'admin.status.active' : 'admin.status.inactive') | translate }}
                   </span>
                   <span class="org-agent-date">{{ agent.lastActivityFormatted }}</span>
                 </div>
@@ -1062,8 +1045,8 @@
     <div class="modal-card" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Créer un compte agent</h3>
-          <p class="modal-subtitle">L'agent sera rattaché à son organisme pour traiter les dossiers soumis.</p>
+          <h3 class="modal-title">{{ 'Créer un compte agent' | translate }}</h3>
+          <p class="modal-subtitle">{{ 'L\'agent sera rattaché à son organisme pour traiter les dossiers soumis.' | translate }}</p>
         </div>
         <button type="button" class="modal-close-btn" (click)="closeCreateAgentModal()">&times;</button>
       </div>
@@ -1075,17 +1058,17 @@
 
         <div class="form-row">
           <div class="form-group flex-1">
-            <label class="form-label">Prénom *</label>
+            <label class="form-label">{{ 'Prénom *' | translate }}</label>
             <input type="text" [(ngModel)]="newAgent.firstName" name="firstName" required class="form-input" placeholder="ex: Nadia"/>
           </div>
           <div class="form-group flex-1">
-            <label class="form-label">Nom *</label>
+            <label class="form-label">{{ 'Nom *' | translate }}</label>
             <input type="text" [(ngModel)]="newAgent.lastName" name="lastName" required class="form-input" placeholder="ex: El Fassi"/>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Adresse e-mail professionnelle *</label>
+          <label class="form-label">{{ 'Adresse e-mail professionnelle *' | translate }}</label>
           <input type="email" [(ngModel)]="newAgent.email" name="email" required class="form-input" placeholder="ex: nadia.elfassi@ompic.ma"/>
         </div>
 
@@ -1097,35 +1080,35 @@
             </svg>
           </div>
           <div class="notice-text">
-            <strong>Génération automatique du mot de passe</strong>
-            <p>Le mot de passe de l'agent sera généré automatiquement par la plateforme. Dès que vous cliquerez sur <em>« Enregistrer l'agent »</em>, un e-mail officiel lui sera transmis avec son identifiant, son mot de passe et un bouton direct pour se connecter à son espace.</p>
+            <strong>{{ 'Génération automatique du mot de passe' | translate }}</strong>
+            <p>{{ 'Le mot de passe de l\'agent sera généré automatiquement par la plateforme. Dès que vous cliquerez sur' | translate }}<em>{{ '« Enregistrer l\'agent »' | translate }}</em>{{ ', un e-mail officiel lui sera transmis avec son identifiant, son mot de passe et un bouton direct pour se connecter à son espace.' | translate }}</p>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Organisme partenaire *</label>
+          <label class="form-label">{{ 'Organisme partenaire *' | translate }}</label>
           <select [(ngModel)]="newAgent.organization" name="organization" required class="form-select">
-            <option value="CRI Casablanca-Settat">CRI Casablanca-Settat</option>
-            <option value="OMPIC">OMPIC (Office Marocain de la Propriété Industrielle)</option>
-            <option value="Tribunal de commerce">Tribunal de commerce</option>
-            <option value="DGI">DGI (Direction Générale des Impôts)</option>
-            <option value="CNSS">CNSS (Caisse Nationale de Sécurité Sociale)</option>
+            <option value="CRI Casablanca-Settat">{{ 'CRI Casablanca-Settat' | translate }}</option>
+            <option value="OMPIC">{{ 'OMPIC (Office Marocain de la Propriété Industrielle)' | translate }}</option>
+            <option value="Tribunal de commerce">{{ 'Tribunal de commerce' | translate }}</option>
+            <option value="DGI">{{ 'DGI (Direction Générale des Impôts)' | translate }}</option>
+            <option value="CNSS">{{ 'CNSS (Caisse Nationale de Sécurité Sociale)' | translate }}</option>
           </select>
         </div>
 
         <div class="form-row">
           <div class="form-group flex-1">
-            <label class="form-label">Numéro de CIN</label>
+            <label class="form-label">{{ 'Numéro de CIN' | translate }}</label>
             <input type="text" [(ngModel)]="newAgent.cin" name="cin" class="form-input" placeholder="ex: BE567890"/>
           </div>
           <div class="form-group flex-1">
-            <label class="form-label">Téléphone</label>
+            <label class="form-label">{{ 'Téléphone' | translate }}</label>
             <input type="tel" [(ngModel)]="newAgent.phone" name="phone" class="form-input" placeholder="ex: 0661234567"/>
           </div>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline" (click)="closeCreateAgentModal()">Annuler</button>
+          <button type="button" class="btn btn-outline" (click)="closeCreateAgentModal()">{{ 'Annuler' | translate }}</button>
           <button type="submit" class="btn btn-primary" [disabled]="isSubmittingAgent">
             {{ isSubmittingAgent ? 'Enregistrement...' : 'Enregistrer l\'agent' }}
           </button>
@@ -1145,7 +1128,7 @@
         <div>
           <span class="badge-form">{{ selectedDossier.legalFormLabel }}</span>
           <h3 class="modal-title">{{ selectedDossier.companyName }}</h3>
-          <p class="modal-subtitle">Référence nationale : <strong>{{ selectedDossier.reference }}</strong></p>
+          <p class="modal-subtitle">{{ 'Référence nationale :' | translate }}<strong>{{ selectedDossier.reference }}</strong></p>
         </div>
         <button type="button" class="modal-close-btn" (click)="closeDossierModal()">&times;</button>
       </div>
@@ -1153,34 +1136,34 @@
       <div class="modal-body">
         <div class="detail-grid">
           <div class="detail-item">
-            <span class="detail-label">Demandeur</span>
+            <span class="detail-label">{{ 'Demandeur' | translate }}</span>
             <span class="detail-value">{{ selectedDossier.entrepreneurName }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">CIN</span>
+            <span class="detail-label">{{ 'CIN' | translate }}</span>
             <span class="detail-value font-mono">{{ selectedDossier.entrepreneurCinMasked }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">Région d'immatriculation</span>
+            <span class="detail-label">{{ 'Région d\'immatriculation' | translate }}</span>
             <span class="detail-value">{{ selectedDossier.region }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">Étape en cours</span>
+            <span class="detail-label">{{ 'Étape en cours' | translate }}</span>
             <span class="detail-value font-semibold">{{ selectedDossier.currentStep }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">Statut du dossier</span>
+            <span class="detail-label">{{ 'Statut du dossier' | translate }}</span>
             <span class="detail-value">{{ selectedDossier.statusLabel }}</span>
           </div>
           <div class="detail-item">
-            <span class="detail-label">Date de création</span>
+            <span class="detail-label">{{ 'Date de création' | translate }}</span>
             <span class="detail-value">{{ selectedDossier.createdFormatted }}</span>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" (click)="closeDossierModal()">Fermer</button>
+        <button type="button" class="btn btn-primary" (click)="closeDossierModal()">{{ 'Fermer' | translate }}</button>
       </div>
     </div>
   </div>
@@ -1200,8 +1183,8 @@
             </svg>
           </div>
           <div>
-            <h3 class="modal-title text-danger">Désactiver le compte agent</h3>
-            <p class="modal-subtitle">Cette action suspend immédiatement les accès de l'agent.</p>
+            <h3 class="modal-title text-danger">{{ 'Désactiver le compte agent' | translate }}</h3>
+            <p class="modal-subtitle">{{ 'Cette action suspend immédiatement les accès de l\'agent.' | translate }}</p>
           </div>
         </div>
         <button type="button" class="modal-close-btn" (click)="closeDeactivateModal()">&times;</button>
@@ -1223,15 +1206,11 @@
         <div class="deactivation-warning-callout">
           <div class="callout-icon">⚠️</div>
           <div class="callout-text">
-            <strong>Conséquences de la désactivation :</strong>
-            L'agent recevra automatiquement un e-mail officiel l'informant de cette décision ainsi que de la raison indiquée ci-dessous.
-            Toute tentative de connexion lui sera strictement refusée.
-          </div>
+            <strong>{{ 'Conséquences de la désactivation :' | translate }}</strong>{{ 'L\'agent recevra automatiquement un e-mail officiel l\'informant de cette décision ainsi que de la raison indiquée ci-dessous. Toute tentative de connexion lui sera strictement refusée.' | translate }}</div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="deact-reason">
-            Motif de la désactivation <span class="required-asterisk">*</span>
+          <label class="form-label" for="deact-reason">{{ 'Motif de la désactivation' | translate }}<span class="required-asterisk">*</span>
           </label>
           <textarea
             id="deact-reason"
@@ -1242,12 +1221,12 @@
             class="form-input form-textarea"
             placeholder="Précisez la raison de la désactivation (ex : Fin de mission, manquement aux obligations de traitement, changement de service...)...">
           </textarea>
-          <span class="form-help-text">Ce motif sera transmis directement par e-mail à l'agent concerné.</span>
+          <span class="form-help-text">{{ 'Ce motif sera transmis directement par e-mail à l\'agent concerné.' | translate }}</span>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="closeDeactivateModal()">Annuler</button>
+        <button type="button" class="btn btn-outline" (click)="closeDeactivateModal()">{{ 'Annuler' | translate }}</button>
         <button
           type="button"
           class="btn btn-danger"
@@ -1276,33 +1255,33 @@
         <button type="button" class="modal-close-btn org-modal-close" (click)="closeCreateOrganismeModal()">&times;</button>
       </div>
       <div class="org-modal-title-block">
-        <p class="org-modal-tag">NOUVEL ORGANISME</p>
-        <h3 class="modal-title">Créer un organisme partenaire</h3>
-        <p class="modal-subtitle">Renseignez les informations principales. Les agents pourront être ajoutés après la création.</p>
+        <p class="org-modal-tag">{{ 'NOUVEL ORGANISME' | translate }}</p>
+        <h3 class="modal-title">{{ 'Créer un organisme partenaire' | translate }}</h3>
+        <p class="modal-subtitle">{{ 'Renseignez les informations principales. Les agents pourront être ajoutés après la création.' | translate }}</p>
       </div>
       <div class="modal-body">
         @if (createOrganismeError) {
           <div class="form-error-alert">{{ createOrganismeError }}</div>
         }
         <div class="form-group">
-          <label class="form-label" for="org-nom">Nom</label>
+          <label class="form-label" for="org-nom">{{ 'Nom' | translate }}</label>
           <input id="org-nom" type="text" [(ngModel)]="newOrganisme.name" name="org-nom"
                  class="form-input" placeholder="Nom de l'organisme"/>
         </div>
         <div class="form-group">
-          <label class="form-label" for="org-sigle">Sigle</label>
+          <label class="form-label" for="org-sigle">{{ 'Sigle' | translate }}</label>
           <input id="org-sigle" type="text" [(ngModel)]="newOrganisme.code" name="org-sigle"
                  class="form-input" placeholder="Ex. ANCFCC" style="text-transform: uppercase;"/>
         </div>
         <div class="form-group">
-          <label class="form-label" for="org-desc">Description</label>
+          <label class="form-label" for="org-desc">{{ 'Description' | translate }}</label>
           <textarea id="org-desc" [(ngModel)]="newOrganisme.description" name="org-desc"
                     class="form-input org-textarea" rows="3"
                     placeholder="Décrivez brièvement le rôle de l'organisme"></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="closeCreateOrganismeModal()">Annuler</button>
+        <button type="button" class="btn btn-outline" (click)="closeCreateOrganismeModal()">{{ 'Annuler' | translate }}</button>
         <button type="button" class="btn btn-primary" id="btn-submit-organisme"
                 [disabled]="isSubmittingOrganisme"
                 (click)="submitCreateOrganisme()">
@@ -1325,10 +1304,9 @@
     <div class="modal-card" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title">Configurer l'organisme</h3>
+          <h3 class="modal-title">{{ 'Configurer l\'organisme' | translate }}</h3>
           <p class="modal-subtitle">
-            <strong>{{ configuringOrganisme.code }}</strong> — Modifiez le nom ou la description.
-          </p>
+            <strong>{{ configuringOrganisme.code }}</strong>{{ '— Modifiez le nom ou la description.' | translate }}</p>
         </div>
         <button type="button" class="modal-close-btn" (click)="closeConfigureOrganisme()">&times;</button>
       </div>
@@ -1337,19 +1315,19 @@
           <div class="form-error-alert">{{ configOrganismeError }}</div>
         }
         <div class="form-group">
-          <label class="form-label" for="config-org-nom">Nom complet</label>
+          <label class="form-label" for="config-org-nom">{{ 'Nom complet' | translate }}</label>
           <input id="config-org-nom" type="text" [(ngModel)]="configOrganismeForm.name"
                  name="config-org-nom" class="form-input" placeholder="Nom de l'organisme"/>
         </div>
         <div class="form-group">
-          <label class="form-label" for="config-org-desc">Description</label>
+          <label class="form-label" for="config-org-desc">{{ 'Description' | translate }}</label>
           <textarea id="config-org-desc" [(ngModel)]="configOrganismeForm.description"
                     name="config-org-desc" class="form-input org-textarea" rows="3"
                     placeholder="Description du rôle de l'organisme"></textarea>
         </div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" (click)="closeConfigureOrganisme()">Annuler</button>
+        <button type="button" class="btn btn-outline" (click)="closeConfigureOrganisme()">{{ 'Annuler' | translate }}</button>
         <button type="button" class="btn btn-primary" id="btn-submit-configure-organisme"
                 [disabled]="isSubmittingConfigOrganisme"
                 (click)="submitUpdateOrganisme()">

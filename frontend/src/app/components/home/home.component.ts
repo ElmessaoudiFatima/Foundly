@@ -1,15 +1,19 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { TranslationService } from '../../services/translation.service';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LanguageSwitcherComponent } from '../shared/language-switcher.component';
 
-interface LegalForm {
+interface LegalFormView {
+  id: string;
   name: string;
   color: string;
   cost: string;
   featured?: boolean;
-  points: { text: string; positive: boolean }[];
+  points: { key: string; text: string; positive: boolean }[];
 }
 
 interface SimulationResult {
@@ -21,12 +25,13 @@ interface SimulationResult {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css']
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   readonly authService = inject(AuthService);
+  private readonly i18n = inject(TranslationService);
 
   isScrolled = false;
   menuOpen = false;
@@ -34,75 +39,105 @@ export class HomeComponent {
   selectedForm = 'sarlau';
   selectedRegion = 'tanger';
   toastMessage = '';
-  simulation: SimulationResult = {
-    delay: '9 – 15 jours ouvrés',
-    cost: '5 000 – 10 000 DH',
-    steps: '8 étapes'
-  };
+  simulation: SimulationResult = { delay: '', cost: '', steps: '' };
 
-  readonly legalForms: LegalForm[] = [
+  private readonly legalFormDefs = [
     {
-      name: 'Auto-Entrepreneur', color: 'linear-gradient(135deg,#6366f1,#8b5cf6)', cost: 'Gratuit',
+      id: 'ae',
+      nameKey: 'home.form.ae',
+      color: 'linear-gradient(135deg,#6366f1,#8b5cf6)',
+      costKey: 'home.form.ae.cost',
       points: [
-        { text: 'Démarche ultra-simplifiée', positive: true },
-        { text: 'Pas de capital minimum', positive: true },
-        { text: 'Activité individuelle', positive: true },
-        { text: 'CA limité par secteur', positive: false }
+        { key: 'home.form.ae.p1', positive: true },
+        { key: 'home.form.ae.p2', positive: true },
+        { key: 'home.form.ae.p3', positive: true },
+        { key: 'home.form.ae.p4', positive: false }
       ]
     },
     {
-      name: 'SARL-AU', color: 'linear-gradient(135deg,#1d4ed8,#2563eb)', cost: '5 000 – 10 000 DH', featured: true,
+      id: 'sarlau',
+      nameKey: 'home.form.sarlau',
+      color: 'linear-gradient(135deg,#1d4ed8,#2563eb)',
+      costKey: 'home.form.sarlau.cost',
+      featured: true,
       points: [
-        { text: 'Associé unique', positive: true },
-        { text: 'Capital libre (100 DH min.)', positive: true },
-        { text: 'Responsabilité limitée', positive: true },
-        { text: '64,8 % des créations 2025', positive: true }
+        { key: 'home.form.sarlau.p1', positive: true },
+        { key: 'home.form.sarlau.p2', positive: true },
+        { key: 'home.form.sarlau.p3', positive: true },
+        { key: 'home.form.sarlau.p4', positive: true }
       ]
     },
     {
-      name: 'SARL', color: 'linear-gradient(135deg,#0891b2,#06b6d4)', cost: '8 000 – 15 000 DH',
+      id: 'sarl',
+      nameKey: 'home.form.sarl',
+      color: 'linear-gradient(135deg,#0891b2,#06b6d4)',
+      costKey: 'home.form.sarl.cost',
       points: [
-        { text: 'Plusieurs associés', positive: true },
-        { text: 'Capital libre', positive: true },
-        { text: 'Responsabilité limitée', positive: true },
-        { text: 'Gérance obligatoire', positive: false }
+        { key: 'home.form.sarl.p1', positive: true },
+        { key: 'home.form.sarl.p2', positive: true },
+        { key: 'home.form.sarl.p3', positive: true },
+        { key: 'home.form.sarl.p4', positive: false }
       ]
     },
     {
-      name: 'SA', color: 'linear-gradient(135deg,#0f766e,#14b8a6)', cost: '15 000 – 30 000 DH',
+      id: 'sa',
+      nameKey: 'home.form.sa',
+      color: 'linear-gradient(135deg,#0f766e,#14b8a6)',
+      costKey: 'home.form.sa.cost',
       points: [
-        { text: 'Capital : 300 000 DH min.', positive: true },
-        { text: "Appel public à l'épargne", positive: true },
-        { text: '5 actionnaires min.', positive: true },
-        { text: 'Formalités plus lourdes', positive: false }
+        { key: 'home.form.sa.p1', positive: true },
+        { key: 'home.form.sa.p2', positive: true },
+        { key: 'home.form.sa.p3', positive: true },
+        { key: 'home.form.sa.p4', positive: false }
       ]
     }
-  ];
+  ] as const;
 
-  readonly faqs = [
-    {
-      question: 'Foundly est-elle une plateforme officielle du gouvernement marocain ?',
-      answer: "Non. Foundly est une plateforme académique développée dans le cadre du module Frameworks Java / Spring Boot (ENSA Tétouan). Elle simule le guichet unique et n'est pas connectée aux systèmes réels de l'OMPIC, CRI ou DGI. Les documents générés n'ont aucune valeur juridique."
-    },
-    {
-      question: 'Quelles formes juridiques sont prises en charge ?',
-      answer: 'Foundly prend en charge quatre formes : Auto-Entrepreneur, SARL-AU, SARL et SA. Chaque forme déclenche un workflow et une checklist de documents adaptés.'
-    },
-    {
-      question: 'Combien coûte le certificat négatif OMPIC ?',
-      answer: 'Le certificat négatif OMPIC coûte 230 DH et est valable 6 mois. Ce paiement est simulé dans la plateforme, aucune transaction bancaire réelle n’est effectuée.'
-    },
-    {
-      question: 'Mes données personnelles sont-elles protégées ?',
-      answer: 'Foundly applique les principes de la loi n°09-08 relative à la protection des données à caractère personnel (CNDP). Les données simulées sont chiffrées au repos et l’accès est contrôlé par rôle.'
-    },
-    {
-      question: 'Quel est le délai moyen pour créer une SARL-AU ?',
-      answer: 'Selon les données OMPIC 2025, le délai moyen via le CRI est de 9 à 15 jours ouvrés. Foundly vise à optimiser ce délai grâce à la vérification préalable de la complétude du dossier.'
-    }
-  ];
+  private readonly faqKeys = [
+    { key: '1', q: 'home.faq.q1', a: 'home.faq.a1' },
+    { key: '2', q: 'home.faq.q2', a: 'home.faq.a2' },
+    { key: '3', q: 'home.faq.q3', a: 'home.faq.a3' },
+    { key: '4', q: 'home.faq.q4', a: 'home.faq.a4' },
+    { key: '5', q: 'home.faq.q5', a: 'home.faq.a5' }
+  ] as const;
+
+  get legalForms(): LegalFormView[] {
+    this.i18n.lang();
+    return this.legalFormDefs.map((f) => ({
+      id: f.id,
+      name: this.i18n.t(f.nameKey),
+      color: f.color,
+      cost: this.i18n.t(f.costKey),
+      featured: 'featured' in f ? f.featured : undefined,
+      points: f.points.map((p) => ({
+        key: p.key,
+        text: this.i18n.t(p.key),
+        positive: p.positive
+      }))
+    }));
+  }
+
+  get faqs() {
+    this.i18n.lang();
+    return this.faqKeys.map((item) => ({
+      key: item.key,
+      question: this.i18n.t(item.q),
+      answer: this.i18n.t(item.a)
+    }));
+  }
 
   private toastTimer?: ReturnType<typeof setTimeout>;
+
+  constructor() {
+    effect(() => {
+      this.i18n.lang();
+      this.runSimulation();
+    });
+  }
+
+  ngOnInit(): void {
+    this.runSimulation();
+  }
 
   @HostListener('window:scroll')
   updateScrolledState(): void {
@@ -122,17 +157,15 @@ export class HomeComponent {
   }
 
   runSimulation(): void {
-    const results: Record<string, SimulationResult> = {
-      ae: { delay: '3 – 7 jours', cost: 'Gratuit (inscription en ligne)', steps: '3 étapes' },
-      sarlau: { delay: '9 – 15 jours ouvrés', cost: '5 000 – 10 000 DH', steps: '8 étapes' },
-      sarl: { delay: '10 – 18 jours ouvrés', cost: '8 000 – 15 000 DH', steps: '8 étapes' },
-      sa: { delay: '15 – 30 jours ouvrés', cost: '15 000 – 30 000 DH', steps: '10 étapes' }
-    };
-
-    const result = results[this.selectedForm] ?? results['sarlau'];
+    const form = this.selectedForm as 'ae' | 'sarlau' | 'sarl' | 'sa';
+    let delay = this.i18n.t(`home.sim.delay.${form}`);
+    if (this.selectedRegion === 'tanger') {
+      delay = `${delay} ${this.i18n.t('home.sim.delay.tangerNote')}`;
+    }
     this.simulation = {
-      ...result,
-      delay: this.selectedRegion === 'tanger' ? `${result.delay} (estimation CRI rapide)` : result.delay
+      delay,
+      cost: this.i18n.t(`home.sim.cost.${form}`),
+      steps: this.i18n.t(`home.sim.steps.${form}`)
     };
   }
 

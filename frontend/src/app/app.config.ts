@@ -3,11 +3,14 @@ import { provideRouter, withViewTransitions } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
+import localeAr from '@angular/common/locales/ar';
 import { routes } from './app.routes';
 import { authInterceptor } from './interceptors/auth.interceptor';
 
 registerLocaleData(localeFr, 'fr-FR');
 registerLocaleData(localeFr, 'fr');
+registerLocaleData(localeAr, 'ar');
+registerLocaleData(localeAr, 'ar-MA');
 
 export const appConfig: ApplicationConfig = {
   providers: [

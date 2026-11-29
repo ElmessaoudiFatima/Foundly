@@ -29,6 +29,9 @@
   position: sticky;
   top: 0;
   height: 100vh;
+  max-height: 100vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 24px 16px 20px 16px;
   box-sizing: border-box;
   z-index: 40;
@@ -41,6 +44,7 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 24px;
+  flex-shrink: 0;
 }
 
 .brand-logo-wrap {
@@ -119,26 +123,33 @@
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  flex: 1;
-  overflow-y: auto;
+  align-items: stretch;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 8px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm, 10px);
-  border: 1px solid transparent;
+  box-sizing: border-box;
+  padding: 10px 12px;
   background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
   color: var(--text-secondary, #3D5278);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition: var(--transition, all 0.22s ease);
-  text-align: left;
+  text-align: start;
+}
+
+.nav-icon {
+  flex-shrink: 0;
 }
 
 .nav-item:hover {
@@ -158,11 +169,19 @@
 }
 
 .sidebar-bottom {
+  margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid var(--border, #DDE6F5);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.admin-lang-switch {
+  display: block;
+  width: 100%;
 }
 
 .logout-btn {
@@ -172,6 +191,9 @@
   background: transparent;
   border: none;
   color: var(--text-muted, #7A8FAD);
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
   font-size: 13px;
   font-weight: 500;
   padding: 8px 12px;
@@ -2496,5 +2518,34 @@
   font-size: 11.5px;
   color: #64748B;
   margin-top: 3px;
+}
+
+/* RG-SEC: Badge contenu confidentiel (documents entrepreneurs) */
+.confidential-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #9ca3af;
+  font-size: 12px;
+  font-style: italic;
+}
+
+.confidential-callout {
+  margin-top: 1rem;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  font-size: 0.82rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+.confidential-callout p {
+  margin: 6px 0 0;
+}
+
+.sidebar-lang {
+  padding: 8px 14px 4px;
 }
 
