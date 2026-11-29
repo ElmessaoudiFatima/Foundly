@@ -1,5 +1,6 @@
 package com.backend.service.impl;
 
+import com.backend.dto.request.GoogleAuthRequest;
 import com.backend.dto.request.LoginRequest;
 import com.backend.dto.request.RefreshRequest;
 import com.backend.dto.request.RegisterRequest;
@@ -11,14 +12,18 @@ import com.backend.exception.EmailAlreadyUsedException;
 import com.backend.exception.InvalidCredentialsException;
 import com.backend.mapper.UserMapper;
 import com.backend.repository.UtilisateurRepository;
+import com.backend.security.GoogleTokenVerificationService;
 import com.backend.security.JwtService;
 import com.backend.service.AuthService;
+import com.backend.service.EmailService;
 import com.backend.service.RefreshTokenService;
+import com.backend.util.PasswordGenerator;
 import jakarta.transaction.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -34,17 +39,23 @@ public class AuthServiceImpl implements AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final UserMapper userMapper;
+    private final GoogleTokenVerificationService googleTokenVerificationService;
+    private final EmailService emailService;
 
     public AuthServiceImpl(UtilisateurRepository utilisateurRepository,
                            PasswordEncoder passwordEncoder,
                            JwtService jwtService,
                            RefreshTokenService refreshTokenService,
-                           UserMapper userMapper) {
+                           UserMapper userMapper,
+                           GoogleTokenVerificationService googleTokenVerificationService,
+                           EmailService emailService) {
         this.utilisateurRepository = utilisateurRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
         this.userMapper = userMapper;
+        this.googleTokenVerificationService = googleTokenVerificationService;
+        this.emailService = emailService;
     }
 
     /**
@@ -88,11 +99,63 @@ public class AuthServiceImpl implements AuthService {
             throw new InvalidCredentialsException("Ce compte a été désactivé par l'administration. La connexion est impossible.");
         }
 
+        if (u.getPassword() == null || u.getPassword().isBlank()) {
+            throw new InvalidCredentialsException("Ce compte est associé à Google. Utilisez le bouton « Continuer avec Google ».");
+        }
+
         if (!passwordEncoder.matches(req.password(), u.getPassword())) {
             throw new InvalidCredentialsException();  // mauvais mot de passe → 401
         }
 
         return buildSession(u);
+    }
+
+  @Override
+    @Transactional
+    public AuthSessionResponse authenticateWithGoogle(GoogleAuthRequest req) {
+        var profile = googleTokenVerificationService.verify(req.idToken())
+                .orElseThrow(() -> new InvalidCredentialsException("Jeton Google invalide ou expiré."));
+
+        if (!profile.emailVerified()) {
+            throw new InvalidCredentialsException("Votre adresse e-mail Google doit être vérifiée.");
+        }
+
+        Optional<Utilisateur> byGoogle = utilisateurRepository.findByGoogleId(profile.googleId());
+        if (byGoogle.isPresent()) {
+            Utilisateur u = byGoogle.get();
+            assertAccountActive(u);
+            return buildSession(u);
+        }
+
+        Optional<Utilisateur> byEmail = utilisateurRepository.findByEmail(profile.email());
+        if (byEmail.isPresent()) {
+            Utilisateur u = byEmail.get();
+            assertAccountActive(u);
+            if (u.getGoogleId() == null) {
+                u.setGoogleId(profile.googleId());
+                utilisateurRepository.save(u);
+            } else if (!profile.googleId().equals(u.getGoogleId())) {
+                throw new InvalidCredentialsException("Ce compte Google ne correspond pas à l'utilisateur enregistré.");
+            }
+            return buildSession(u);
+        }
+
+        Utilisateur created = new Utilisateur();
+        created.setPrenom(profile.givenName());
+        created.setNom(profile.familyName());
+        created.setEmail(profile.email());
+        created.setGoogleId(profile.googleId());
+        created.setPassword(null);
+        created.setRole(RoleUtilisateur.ENTREPRENEUR);
+        created.setActif(true);
+        utilisateurRepository.save(created);
+        return buildSession(created);
+    }
+
+    private void assertAccountActive(Utilisateur u) {
+        if (!u.isActif()) {
+            throw new InvalidCredentialsException("Ce compte a été désactivé par l'administration. La connexion est impossible.");
+        }
     }
 
     /**
@@ -118,6 +181,32 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     public void logout(UUID userId) {
         refreshTokenService.revokeAllByUser(userId);
+    }
+
+    @Override
+    @Transactional
+    public void requestPasswordReset(String rawEmail) {
+        String email = rawEmail.trim().toLowerCase();
+        Optional<Utilisateur> optional = utilisateurRepository.findByEmail(email);
+        if (optional.isEmpty()) {
+            return;
+        }
+        Utilisateur u = optional.get();
+        if (!u.isActif()) {
+            return;
+        }
+
+        String fullName = (u.getPrenom() + " " + u.getNom()).trim();
+        if (u.getPassword() == null || u.getPassword().isBlank()) {
+            emailService.sendGoogleAccountReminderEmail(email, fullName.isBlank() ? email : fullName);
+            return;
+        }
+
+        String tempPassword = PasswordGenerator.generateDefaultPassword();
+        u.setPassword(passwordEncoder.encode(tempPassword));
+        utilisateurRepository.save(u);
+        refreshTokenService.revokeAllByUser(u.getId());
+        emailService.sendPasswordResetEmail(email, fullName.isBlank() ? email : fullName, tempPassword);
     }
 
     // -----------------------------------------------------------------------

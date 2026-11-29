@@ -12,6 +12,18 @@ export interface LoginRequest {
   password: string;
 }
 
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
+export interface GoogleAuthRequest {
+  idToken: string;
+}
+
 export type RoleUtilisateur = 'ENTREPRENEUR' | 'AGENT' | 'ADMINISTRATEUR';
 
 export interface User {

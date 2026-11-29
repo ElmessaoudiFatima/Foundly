@@ -1,21 +1,29 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, AfterViewInit, ViewChild, ElementRef, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { ApiErrorResponse, RegisterRequest } from '../../models/auth.models';
+import { TranslatePipe } from '../../pipes/translate.pipe';
+import { LanguageSwitcherComponent } from '../shared/language-switcher.component';
+import { TranslationService } from '../../services/translation.service';
+import { GoogleSignInService } from '../../services/google-signin.service';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
   templateUrl: './register.component.html',
   styleUrls: ['./register.component.css']
 })
-export class RegisterComponent {
+export class RegisterComponent implements AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  readonly i18n = inject(TranslationService);
+  private readonly googleSignIn = inject(GoogleSignInService);
+
+  @ViewChild('googleBtnHost') googleBtnHost?: ElementRef<HTMLDivElement>;
 
   firstName = '';
   lastName = '';
@@ -33,6 +41,30 @@ export class RegisterComponent {
   errorMessage: string | null = null;
   fieldErrors: Record<string, string> = {};
 
+  private googleHostReady = false;
+
+  constructor() {
+    effect(() => {
+      this.i18n.lang();
+      if (this.googleHostReady) this.mountGoogleButton();
+    });
+  }
+
+  passwordToggleAria(show: boolean): string {
+    return this.i18n.t(show ? 'auth.common.hidePassword' : 'auth.common.showPassword');
+  }
+
+  displayMessage(message: string | null): string {
+    if (!message) return '';
+    if (/^[a-z][a-z0-9]*(\.[a-z0-9]+)+$/i.test(message)) return this.i18n.t(message);
+    return this.i18n.authApiMessage(message) || message;
+  }
+
+  displayFieldError(message: string | undefined): string {
+    if (!message) return '';
+    return /^[a-z][a-z0-9]*(\.[a-z0-9]+)+$/i.test(message) ? this.i18n.t(message) : message;
+  }
+
   togglePassword(): void {
     this.showPassword = !this.showPassword;
   }
@@ -41,21 +73,38 @@ export class RegisterComponent {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
 
-  // Password validation checks
+  ngAfterViewInit(): void {
+    this.googleHostReady = true;
+    this.mountGoogleButton();
+  }
+
+  private mountGoogleButton(): void {
+    const host = this.googleBtnHost?.nativeElement;
+    if (!host) return;
+    this.googleSignIn.renderButton(host, (idToken) => this.onGoogleCredential(idToken), this.i18n.lang());
+  }
+
+  private onGoogleCredential(idToken: string): void {
+    this.errorMessage = null;
+    this.isLoading = true;
+    this.authService.loginWithGoogle({ idToken }).subscribe({
+      next: () => {
+        this.isLoading = false;
+        this.router.navigate(['/dashboard']);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.errorMessage = err.error?.message ? this.i18n.authApiMessage(err.error.message) : 'auth.error.google';
+      }
+    });
+  }
+
   get isPasswordLongEnough(): boolean {
     return this.password.length >= 12;
   }
 
   get doPasswordsMatch(): boolean {
     return this.password !== '' && this.password === this.confirmPassword;
-  }
-
-  get isCinValid(): boolean {
-    return this.cin.trim().length >= 4;
-  }
-
-  get isPhoneValid(): boolean {
-    return this.phone.trim().length >= 8;
   }
 
   onSubmit(): void {
@@ -68,41 +117,40 @@ export class RegisterComponent {
     const cleanCin = this.cin.trim().toUpperCase();
     const cleanPhone = this.phone.trim();
 
-    // Client-side validations
     if (!cleanFirstName) {
-      this.fieldErrors['firstName'] = 'Le prénom est obligatoire.';
+      this.fieldErrors['firstName'] = 'auth.register.error.firstNameRequired';
     }
     if (!cleanLastName) {
-      this.fieldErrors['lastName'] = 'Le nom est obligatoire.';
+      this.fieldErrors['lastName'] = 'auth.register.error.lastNameRequired';
     }
     if (!cleanEmail) {
-      this.fieldErrors['email'] = "L'adresse e-mail est obligatoire.";
+      this.fieldErrors['email'] = 'auth.register.error.emailRequired';
     }
     if (!cleanCin) {
-      this.fieldErrors['cin'] = 'Le numéro de CIN est obligatoire (ex: AB123456).';
+      this.fieldErrors['cin'] = 'auth.register.error.cinRequired';
     } else if (cleanCin.length < 4) {
-      this.fieldErrors['cin'] = 'Le CIN doit contenir au moins 4 caractères.';
+      this.fieldErrors['cin'] = 'auth.register.error.cinShort';
     }
     if (!cleanPhone) {
-      this.fieldErrors['phone'] = 'Le numéro de téléphone est obligatoire (ex: 0612345678).';
+      this.fieldErrors['phone'] = 'auth.register.error.phoneRequired';
     } else if (cleanPhone.length < 8) {
-      this.fieldErrors['phone'] = 'Le numéro de téléphone doit contenir au moins 8 chiffres.';
+      this.fieldErrors['phone'] = 'auth.register.error.phoneShort';
     }
     if (!this.password) {
-      this.fieldErrors['password'] = 'Le mot de passe est obligatoire.';
+      this.fieldErrors['password'] = 'auth.register.error.passwordRequired';
     } else if (this.password.length < 12) {
-      this.fieldErrors['password'] = 'Le mot de passe doit comporter au moins 12 caractères pour respecter la politique de sécurité.';
+      this.fieldErrors['password'] = 'auth.register.error.passwordShort';
     }
     if (this.password !== this.confirmPassword) {
-      this.fieldErrors['confirmPassword'] = 'Les deux mots de passe ne correspondent pas.';
+      this.fieldErrors['confirmPassword'] = 'auth.register.error.passwordMismatch';
     }
     if (!this.acceptTerms) {
-      this.errorMessage = 'Vous devez accepter les conditions d’utilisation pour continuer.';
+      this.errorMessage = 'auth.register.error.terms';
       return;
     }
 
     if (Object.keys(this.fieldErrors).length > 0) {
-      this.errorMessage = 'Veuillez corriger les erreurs signalées dans le formulaire.';
+      this.errorMessage = 'auth.register.error.form';
       return;
     }
 
@@ -120,26 +168,25 @@ export class RegisterComponent {
     this.authService.register(payload).subscribe({
       next: () => {
         this.isLoading = false;
-        // On successful registration, auto log in & navigate to dashboard
         this.router.navigate(['/dashboard']);
       },
       error: (err: HttpErrorResponse) => {
         this.isLoading = false;
         if (err.status === 409) {
-          this.errorMessage = 'Cette adresse e-mail est déjà associée à un compte Foundly. Veuillez vous connecter.';
-          this.fieldErrors['email'] = 'Adresse e-mail déjà utilisée.';
+          this.errorMessage = 'auth.register.error.emailUsed';
+          this.fieldErrors['email'] = 'auth.register.error.emailField';
         } else if (err.status === 422) {
           const apiError = err.error as ApiErrorResponse;
-          this.errorMessage = apiError?.message || 'Données invalides. Veuillez vérifier vos informations.';
+          this.errorMessage = apiError?.message ? this.i18n.fr(apiError.message) : 'auth.register.error.invalid';
           if (apiError?.fieldErrors) {
             for (const fe of apiError.fieldErrors) {
-              this.fieldErrors[fe.field] = fe.message;
+              this.fieldErrors[fe.field] = this.i18n.fr(fe.message);
             }
           }
         } else if (err.status === 0) {
-          this.errorMessage = 'Impossible de contacter le serveur backend. Vérifiez que Spring Boot est actif sur le port 8080.';
+          this.errorMessage = 'auth.error.server';
         } else {
-          this.errorMessage = err.error?.message || "Une erreur est survenue lors de l'inscription.";
+          this.errorMessage = err.error?.message || 'auth.register.error.generic';
         }
       }
     });

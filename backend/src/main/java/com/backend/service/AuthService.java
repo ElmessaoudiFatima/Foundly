@@ -1,5 +1,6 @@
 package com.backend.service;
 
+import com.backend.dto.request.GoogleAuthRequest;
 import com.backend.dto.request.LoginRequest;
 import com.backend.dto.request.RefreshRequest;
 import com.backend.dto.request.RegisterRequest;
@@ -18,6 +19,11 @@ public interface AuthService {
     AuthSessionResponse login(LoginRequest request);
 
     /**
+     * Connexion ou inscription via compte Google (jeton ID vérifié côté serveur).
+     */
+    AuthSessionResponse authenticateWithGoogle(GoogleAuthRequest request);
+
+    /**
      * Renouvellement de session via le refresh token opaque brut.
      */
     AuthSessionResponse refresh(String rawRefreshToken);
@@ -26,4 +32,10 @@ public interface AuthService {
      * Déconnexion : révoque tous les refresh tokens actifs de l'utilisateur.
      */
     void logout(UUID userId);
+
+    /**
+     * Demande de réinitialisation : envoie un mot de passe temporaire par e-mail si le compte
+     * existe et utilise une connexion par mot de passe. Réponse toujours neutre (anti-énumération).
+     */
+    void requestPasswordReset(String email);
 }

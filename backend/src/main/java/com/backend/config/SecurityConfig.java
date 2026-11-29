@@ -72,7 +72,9 @@ public class SecurityConfig {
                 // Endpoints publics d'authentification
                 .requestMatchers("POST", "/auth/register").permitAll()
                 .requestMatchers("POST", "/auth/login").permitAll()
+                .requestMatchers("POST", "/auth/google").permitAll()
                 .requestMatchers("POST", "/auth/refresh").permitAll()
+                .requestMatchers("POST", "/auth/forgot-password").permitAll()
                 // Endpoints publics
                 .requestMatchers("/public/**").permitAll()
                 // Swagger/OpenAPI (développement)

@@ -15,6 +15,7 @@ import java.util.UUID;
 @Repository
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, UUID>, JpaSpecificationExecutor<Utilisateur> {
     Optional<Utilisateur> findByEmail(String email);
+    Optional<Utilisateur> findByGoogleId(String googleId);
     boolean existsByEmail(String email);
     List<Utilisateur> findByRole(RoleUtilisateur role);
     Page<Utilisateur> findByRole(RoleUtilisateur role, Pageable pageable);

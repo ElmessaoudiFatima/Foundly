@@ -26,5 +26,15 @@ public interface EmailService {
      * Envoie un e-mail de notification de suivi de dossier à un entrepreneur.
      */
     void sendDossierNotificationEmail(String toEmail, String recipientName, String title, String message, String dossierReference, String actionUrl);
+
+    /**
+     * Envoie un mot de passe temporaire après demande « mot de passe oublié ».
+     */
+    void sendPasswordResetEmail(String toEmail, String fullName, String temporaryPassword);
+
+    /**
+     * Rappelle à l'utilisateur que son compte est lié à Google (pas de mot de passe local).
+     */
+    void sendGoogleAccountReminderEmail(String toEmail, String fullName);
 }
 

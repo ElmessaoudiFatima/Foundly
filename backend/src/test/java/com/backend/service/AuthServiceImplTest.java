@@ -9,7 +9,9 @@ import com.backend.exception.EmailAlreadyUsedException;
 import com.backend.exception.InvalidCredentialsException;
 import com.backend.mapper.UserMapper;
 import com.backend.repository.UtilisateurRepository;
+import com.backend.security.GoogleTokenVerificationService;
 import com.backend.security.JwtService;
+import com.backend.service.EmailService;
 import com.backend.service.impl.AuthServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -46,6 +48,10 @@ class AuthServiceImplTest {
     private RefreshTokenService refreshTokenService;
     @Mock
     private UserMapper userMapper;
+    @Mock
+    private GoogleTokenVerificationService googleTokenVerificationService;
+    @Mock
+    private EmailService emailService;
 
     private AuthServiceImpl authService;
 
@@ -53,7 +59,8 @@ class AuthServiceImplTest {
     void setUp() {
         authService = new AuthServiceImpl(
                 utilisateurRepository, passwordEncoder,
-                jwtService, refreshTokenService, userMapper
+                jwtService, refreshTokenService, userMapper,
+                googleTokenVerificationService, emailService
         );
     }
 

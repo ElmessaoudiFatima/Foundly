@@ -1,9 +1,12 @@
 package com.backend.controller;
 
+import com.backend.dto.request.ForgotPasswordRequest;
+import com.backend.dto.request.GoogleAuthRequest;
 import com.backend.dto.request.LoginRequest;
 import com.backend.dto.request.RefreshRequest;
 import com.backend.dto.request.RegisterRequest;
 import com.backend.dto.response.AuthSessionResponse;
+import com.backend.dto.response.MessageResponse;
 import com.backend.service.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -47,12 +50,31 @@ public class AuthController {
     }
 
     /**
+     * POST /auth/google
+     */
+    @PostMapping("/google")
+    public ResponseEntity<AuthSessionResponse> google(@Valid @RequestBody GoogleAuthRequest req) {
+        AuthSessionResponse session = authService.authenticateWithGoogle(req);
+        return ResponseEntity.ok(session);
+    }
+
+    /**
      * POST /auth/refresh
      */
     @PostMapping("/refresh")
     public ResponseEntity<AuthSessionResponse> refresh(@Valid @RequestBody RefreshRequest req) {
         AuthSessionResponse session = authService.refresh(req.refreshToken());
         return ResponseEntity.ok(session);
+    }
+
+    /**
+     * POST /auth/forgot-password
+     */
+    @PostMapping("/forgot-password")
+    public ResponseEntity<MessageResponse> forgotPassword(@Valid @RequestBody ForgotPasswordRequest req) {
+        authService.requestPasswordReset(req.email());
+        return ResponseEntity.ok(new MessageResponse(
+                "Si un compte existe avec cet e-mail, vous recevrez un message avec les instructions."));
     }
 
     /**

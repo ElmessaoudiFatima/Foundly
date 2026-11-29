@@ -292,6 +292,56 @@ public class EmailServiceImpl implements EmailService {
         sendHtmlEmail(toEmail, subject, htmlContent, "Notification dossier: " + dossierReference);
     }
 
+    @Override
+    public void sendPasswordResetEmail(String toEmail, String fullName, String temporaryPassword) {
+        String loginUrl = frontendUrl.replaceAll("/+$", "") + "/login";
+        String subject = "Foundly — Réinitialisation de votre mot de passe";
+
+        String htmlContent = """
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head><meta charset="UTF-8"></head>
+            <body style="font-family:Segoe UI,sans-serif;background:#f4f6f9;color:#1e293b;margin:0;padding:24px;">
+              <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:28px;">
+                <h1 style="color:#1F3864;font-size:20px;margin:0 0 12px;">Réinitialisation du mot de passe</h1>
+                <p>Bonjour %s,</p>
+                <p>Vous avez demandé la réinitialisation de votre mot de passe sur <strong>Foundly</strong>. Voici un <strong>mot de passe temporaire</strong> :</p>
+                <p style="font-family:monospace;font-size:16px;background:#EBF3FC;padding:12px 16px;border-radius:8px;color:#1F3864;font-weight:700;">%s</p>
+                <p>Connectez-vous puis modifiez ce mot de passe dès que possible.</p>
+                <p style="text-align:center;margin:24px 0;"><a href="%s" style="background:#1F3864;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;">Se connecter</a></p>
+                <p style="font-size:12px;color:#94a3b8;">Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>
+              </div>
+            </body>
+            </html>
+            """.formatted(escapeHtml(fullName), escapeHtml(temporaryPassword), loginUrl);
+
+        sendHtmlEmail(toEmail, subject, htmlContent, "RESET [user=" + toEmail + ", tempPassword=" + temporaryPassword + "]");
+    }
+
+    @Override
+    public void sendGoogleAccountReminderEmail(String toEmail, String fullName) {
+        String loginUrl = frontendUrl.replaceAll("/+$", "") + "/login";
+        String subject = "Foundly — Compte connecté avec Google";
+
+        String htmlContent = """
+            <!DOCTYPE html>
+            <html lang="fr">
+            <head><meta charset="UTF-8"></head>
+            <body style="font-family:Segoe UI,sans-serif;background:#f4f6f9;color:#1e293b;margin:0;padding:24px;">
+              <div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:28px;">
+                <h1 style="color:#1F3864;font-size:20px;margin:0 0 12px;">Mot de passe oublié ?</h1>
+                <p>Bonjour %s,</p>
+                <p>Votre compte Foundly est associé à <strong>Google</strong>. Il n'utilise pas de mot de passe séparé sur notre plateforme.</p>
+                <p>Utilisez le bouton <strong>« Continuer avec Google »</strong> sur la page de connexion.</p>
+                <p style="text-align:center;margin:24px 0;"><a href="%s" style="background:#1F3864;color:#fff;text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:600;">Aller à la connexion</a></p>
+              </div>
+            </body>
+            </html>
+            """.formatted(escapeHtml(fullName), loginUrl);
+
+        sendHtmlEmail(toEmail, subject, htmlContent, "RESET-GOOGLE [user=" + toEmail + "]");
+    }
+
     private String escapeHtml(String text) {
         if (text == null) return "";
         return text.replace("&", "&amp;")

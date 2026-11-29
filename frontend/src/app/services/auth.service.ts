@@ -5,7 +5,10 @@ import { Observable, tap, catchError, throwError, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   AuthSession,
+  GoogleAuthRequest,
+  ForgotPasswordRequest,
   LoginRequest,
+  MessageResponse,
   RegisterRequest,
   User
 } from '../models/auth.models';
@@ -40,6 +43,12 @@ export class AuthService {
       .pipe(
         tap((session) => this.handleAuthSuccess(session))
       );
+  }
+
+  loginWithGoogle(payload: GoogleAuthRequest): Observable<AuthSession> {
+    return this.http
+      .post<AuthSession>(`${environment.apiUrl}/auth/google`, payload)
+      .pipe(tap((session) => this.handleAuthSuccess(session)));
   }
 
   refresh(): Observable<AuthSession> {
@@ -90,6 +99,10 @@ export class AuthService {
 
   getRefreshToken(): string | null {
     return localStorage.getItem(REFRESH_TOKEN_KEY);
+  }
+
+  forgotPassword(payload: ForgotPasswordRequest): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${environment.apiUrl}/auth/forgot-password`, payload);
   }
 
   private handleAuthSuccess(session: AuthSession): void {

@@ -425,6 +425,46 @@
   text-align: center;
 }
 
+.auth-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.auth-lang-switch { margin-inline-start: auto; }
+
+.auth-oauth-block {
+  margin-top: 0.15rem;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin: 1.15rem 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted, #7A8FAD);
+  text-transform: lowercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border, #DDE6F5);
+}
+
+.google-signin-host {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
 .footer-text {
   font-size: 0.87rem;
   color: var(--text-secondary, #3D5278);

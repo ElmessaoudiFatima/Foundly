@@ -24,8 +24,11 @@ public class Utilisateur {
     @Column(unique = true, nullable = false)
     private String email;
 
-    @Column(nullable = false)
-    private String password; // hash BCrypt
+    @Column(nullable = true)
+    private String password; // hash BCrypt (null pour les comptes Google OAuth)
+
+    @Column(unique = true, nullable = true)
+    private String googleId; // Google subject ID (null pour les comptes classiques)
 
     @Column(length = 20)
     private String cin;
@@ -66,6 +69,9 @@ public class Utilisateur {
 
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
+
+    public String getGoogleId() { return googleId; }
+    public void setGoogleId(String googleId) { this.googleId = googleId; }
 
     public String getCin() { return cin; }
     public void setCin(String cin) { this.cin = cin; }
