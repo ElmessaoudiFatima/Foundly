@@ -1118,6 +1118,7 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   filter: blur(60px);
   opacity: 0.2;
+  pointer-events: none;
 }
 
 .cta-orb--1 {
