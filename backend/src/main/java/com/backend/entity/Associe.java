@@ -1,5 +1,4 @@
 package com.backend.entity;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 

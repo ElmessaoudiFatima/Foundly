@@ -29,6 +29,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,7 +60,8 @@ public class DataInitializer {
     @Value("${foundly.upload.dir:./uploads}")
     private String uploadBaseDir;
 
-    @Bean
+        @Bean
+    @Order(1)
     public CommandLineRunner initDatabase(
             UtilisateurRepository utilisateurRepository,
             DossierRepository dossierRepository,
@@ -139,40 +141,42 @@ public class DataInitializer {
                 "Leila", "Amrani", "l.amrani@dgi.gov.ma", "DGI", false, Instant.now().minus(15, ChronoUnit.DAYS));
         seedAgentIfMissing(utilisateurRepository, passwordEncoder,
                 "Karim", "Bennis", "k.bennis@cnss.ma", "CNSS", true, Instant.now().minus(3, ChronoUnit.HOURS));
+        seedAgentIfMissing(utilisateurRepository, passwordEncoder,
+                "Fatima", "El Alami", "fatima.elalami@cri.ma", "CRI", true, Instant.now().minus(10, ChronoUnit.MINUTES));
+        seedAgentIfMissing(utilisateurRepository, passwordEncoder,
+                "Sara", "Ouazzani", "sara.ouazzani@dgi.gov.ma", "DGI", true, Instant.now().minus(4, ChronoUnit.HOURS));
+        seedAgentIfMissing(utilisateurRepository, passwordEncoder,
+                "Amine", "Lahlou", "amine.lahlou@journal.ma", "JOURNAL", true, Instant.now().minus(6, ChronoUnit.HOURS));
 
         // Migration : normaliser les codes organisme de tous les agents existants
         migrateAgentOrganismeToCode(utilisateurRepository);
 
-        // 3. Entrepreneurs et dossiers initiaux
-        if (dossierRepository.count() == 0) {
-            Utilisateur ent1 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Aya", "El Mansouri", "aya.mansouri@gmail.com", "BK789456", "0612345678");
-            Utilisateur ent2 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Salma", "Idrissi", "salma.idrissi@gmail.com", "AB654321", "0623456789");
-            Utilisateur ent3 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Youssef", "Amrani", "youssef.amrani@gmail.com", "C987654", "0634567890");
-            Utilisateur ent4 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Imane", "Dennis", "imane.dennis@gmail.com", "EE123456", "0645678901");
-            Utilisateur ent5 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Omar", "Alaoui", "omar.alaoui@gmail.com", "F543210", "0656789012");
-            Utilisateur ent6 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Mehdi", "Tazi", "mehdi.tazi@gmail.com", "CD112233", "0677889900");
-            Utilisateur ent7 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Kenza", "Bennani", "kenza.bennani@gmail.com", "G445566", "0699001122");
+        // 3. Entrepreneurs et dossiers initiaux (idempotent par référence)
+        Utilisateur ent1 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Aya", "El Mansouri", "aya.mansouri@gmail.com", "BK789456", "0612345678");
+        Utilisateur ent2 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Salma", "Idrissi", "salma.idrissi@gmail.com", "AB654321", "0623456789");
+        Utilisateur ent3 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Youssef", "Amrani", "youssef.amrani@gmail.com", "C987654", "0634567890");
+        Utilisateur ent4 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Imane", "Dennis", "imane.dennis@gmail.com", "EE123456", "0645678901");
+        Utilisateur ent5 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Omar", "Alaoui", "omar.alaoui@gmail.com", "F543210", "0656789012");
+        Utilisateur ent6 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Mehdi", "Tazi", "mehdi.tazi@gmail.com", "CD112233", "0677889900");
+        Utilisateur ent7 = seedEntrepreneur(utilisateurRepository, passwordEncoder, "Kenza", "Bennani", "kenza.bennani@gmail.com", "G445566", "0699001122");
 
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04821", "Atlas Studio", LegalFormCode.SARL,
-                    DossierStatus.EN_COURS, "Casablanca-Settat", "Controle CRI", new BigDecimal("100000"), ent1, 8, null);
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04836", "Maison Zayna", LegalFormCode.SARL_AU,
-                    DossierStatus.EN_COURS, "Rabat-Sale-Kenitra", "Registre de commerce", new BigDecimal("50000"), ent2, 6, null);
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04812", "Nexa Conseil", LegalFormCode.SARL,
-                    DossierStatus.A_CORRIGER, "Casablanca-Settat", "Controle CRI", new BigDecimal("150000"), ent3, 10,
-                    "Attestation de blocage du capital non conforme.");
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04798", "Terres d'Atlas", LegalFormCode.SA,
-                    DossierStatus.FINALISE, "Marrakech-Safi", "Publication legale", new BigDecimal("350000"), ent4, 16, null);
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04781", "Riad Digital", LegalFormCode.AUTO_ENTREPRENEUR,
-                    DossierStatus.FINALISE, "Fes-Meknes", "Immatriculation", BigDecimal.ZERO, ent5, 20, null);
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04850", "MedTech Solutions", LegalFormCode.SARL_AU,
-                    DossierStatus.SOUMIS, "Tanger-Tetouan-Al Hoceima", "Certificat negatif", new BigDecimal("80000"), ent6, 2, null);
-            seedDossier(dossierRepository, suiviEtapeRepository, "FND-2025-04862", "EcoTransport Maghreb", LegalFormCode.SARL,
-                    DossierStatus.BROUILLON, "Casablanca-Settat", "Constitution dossier", new BigDecimal("200000"), ent7, 1, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04821", "Atlas Studio", LegalFormCode.SARL,
+                DossierStatus.EN_COURS, "Casablanca-Settat", "Controle CRI", new BigDecimal("100000"), ent1, 8, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04836", "Maison Zayna", LegalFormCode.SARL_AU,
+                DossierStatus.EN_COURS, "Rabat-Sale-Kenitra", "Registre de commerce", new BigDecimal("50000"), ent2, 6, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04812", "Nexa Conseil", LegalFormCode.SARL,
+                DossierStatus.A_CORRIGER, "Casablanca-Settat", "Controle CRI", new BigDecimal("150000"), ent3, 10,
+                "Attestation de blocage du capital non conforme.");
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04798", "Terres d'Atlas", LegalFormCode.SA,
+                DossierStatus.FINALISE, "Marrakech-Safi", "Publication legale", new BigDecimal("350000"), ent4, 16, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04781", "Riad Digital", LegalFormCode.AUTO_ENTREPRENEUR,
+                DossierStatus.FINALISE, "Fes-Meknes", "Immatriculation", BigDecimal.ZERO, ent5, 20, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04850", "MedTech Solutions", LegalFormCode.SARL_AU,
+                DossierStatus.SOUMIS, "Tanger-Tetouan-Al Hoceima", "Certificat negatif", new BigDecimal("80000"), ent6, 2, null);
+        seedDossierIfMissing(dossierRepository, suiviEtapeRepository, "FND-2025-04862", "EcoTransport Maghreb", LegalFormCode.SARL,
+                DossierStatus.BROUILLON, "Casablanca-Settat", "Constitution dossier", new BigDecimal("200000"), ent7, 1, null);
 
-            log.info("=== Foundly DataInitializer: {} dossiers seedes avec succes ===", dossierRepository.count());
-        } else {
-            log.info("=== Foundly DataInitializer: dossiers deja presents ({}) ===", dossierRepository.count());
-        }
+        log.info("=== Foundly DataInitializer: {} dossiers en base ===", dossierRepository.count());
 
         // 3.5. Synchronisation active des étapes de workflow avec l'étape courante
         synchronizeDossierStepsWithCurrentState(dossierRepository, suiviEtapeRepository);
@@ -631,6 +635,26 @@ public class DataInitializer {
      * Creates a dossier with its workflow steps DIRECTLY (no WorkflowEngineService call),
      * avoiding transactional deadlocks during startup seeding.
      */
+    private void seedDossierIfMissing(
+            DossierRepository repo,
+            SuiviEtapeRepository stepRepo,
+            String ref,
+            String nomEntreprise,
+            LegalFormCode forme,
+            DossierStatus statut,
+            String region,
+            String etape,
+            BigDecimal capital,
+            Utilisateur ent,
+            int daysAgo,
+            String motifRejet
+    ) {
+        if (repo.findByReference(ref).isPresent()) {
+            return;
+        }
+        seedDossier(repo, stepRepo, ref, nomEntreprise, forme, statut, region, etape, capital, ent, daysAgo, motifRejet);
+    }
+
     private void seedDossier(
             DossierRepository repo,
             SuiviEtapeRepository stepRepo,
